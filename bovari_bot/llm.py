@@ -11,13 +11,19 @@ import anthropic
 
 from .agents import COORDINATOR_PROMPT, PLAN_SCHEMA, Agent
 from .config import Settings
+from .social import SocialTools
 
 log = logging.getLogger(__name__)
 
 # Xavfsizlik klassifikatori so'rovni rad etsa, API uni avtomatik ravishda
 # Anthropic tavsiya qilgan zaxira modelda qayta bajaradi.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-MAX_PAUSE_CONTINUATIONS = 3
+# Bitta javob ichida model necha marta asbob chaqirib, davom etishi mumkin.
+MAX_STEPS = 10
+WEB_TOOLS = [
+    {"type": "web_search_20260209", "name": "web_search", "max_uses": 5},
+    {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 5},
+]
 
 
 class LLMError(Exception):
@@ -38,12 +44,30 @@ class ClaudeClient:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.client = anthropic.AsyncAnthropic(max_retries=3)
+        self.social = SocialTools(settings)
 
     # ---------------------------------------------------------------- helpers
     def _tools(self, agent: Agent) -> list[dict[str, Any]]:
-        if agent.web_search and self.settings.web_search:
-            return [{"type": "web_search_20260209", "name": "web_search", "max_uses": 5}]
-        return []
+        if not self.settings.web_search:
+            return []
+        return [*WEB_TOOLS, *self.social.definitions()]
+
+    async def _run_client_tools(self, content: list[Any]) -> list[dict[str, Any]]:
+        results = []
+        for block in content:
+            if block.type != "tool_use":
+                continue
+            log.info("tool %s %s", block.name, block.input)
+            text, is_error = await self.social.run(block.name, block.input)
+            result: dict[str, Any] = {
+                "type": "tool_result",
+                "tool_use_id": block.id,
+                "content": text,
+            }
+            if is_error:
+                result["is_error"] = True
+            results.append(result)
+        return results
 
     async def _run(
         self,
@@ -65,7 +89,7 @@ class ClaudeClient:
         seen_urls: set[str] = set()
 
         try:
-            for _ in range(MAX_PAUSE_CONTINUATIONS + 1):
+            for _ in range(MAX_STEPS):
                 kwargs: dict[str, Any] = dict(
                     model=self.settings.model,
                     max_tokens=max_tokens or self.settings.max_tokens,
@@ -108,9 +132,20 @@ class ClaudeClient:
                     # Server tomonidagi web qidiruv uzoq davom etdi — davom ettiramiz.
                     messages.append({"role": "assistant", "content": response.content})
                     continue
+                if response.stop_reason == "tool_use":
+                    # Instagram/Telegram asboblari bizning serverda bajariladi.
+                    messages.append({"role": "assistant", "content": response.content})
+                    messages.append(
+                        {"role": "user", "content": await self._run_client_tools(response.content)}
+                    )
+                    texts.append("\n\n")
+                    continue
                 if response.stop_reason == "max_tokens":
                     reply.truncated = True
                 break
+            else:
+                # Qadamlar limiti tugadi — agent ishni oxirigacha yetkaza olmadi.
+                reply.truncated = True
         except LLMError:
             raise
         except anthropic.AuthenticationError as e:

@@ -38,6 +38,10 @@ class Settings:
     web_search: bool = True
     db_path: str = "data/bovari.db"
     bot_name: str = "Bovari Agency"
+    # Instagram Graph API (ixtiyoriy). Ikkalasi berilsa, Instagram asboblari yoqiladi.
+    meta_access_token: str = ""
+    instagram_business_id: str = ""
+    graph_api_version: str = "v23.0"
 
 
 def load_settings() -> Settings:
@@ -63,4 +67,7 @@ def load_settings() -> Settings:
         web_search=_bool(os.getenv("WEB_SEARCH"), True),
         db_path=os.getenv("DB_PATH", "data/bovari.db").strip(),
         bot_name=os.getenv("BOT_NAME", "Bovari Agency").strip(),
+        meta_access_token=os.getenv("META_ACCESS_TOKEN", "").strip(),
+        instagram_business_id=os.getenv("INSTAGRAM_BUSINESS_ID", "").strip(),
+        graph_api_version=os.getenv("GRAPH_API_VERSION", "v23.0").strip(),
     )

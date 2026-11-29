@@ -6,15 +6,22 @@ Agentlar Claude (Anthropic) modeli asosida ishlaydi va agentlik konteksti, metod
 
 | Agent | Buyruq | Nima qiladi |
 |---|---|---|
-| 🎯 Marketolog | `/marketolog` | Strategiya, pozitsiyalash, oferta, voronka, media-reja, unit economics (+ web qidiruv) |
+| 🎯 Marketolog | `/marketolog` | Strategiya, pozitsiyalash, oferta, voronka, media-reja, unit economics |
 | 📱 SMM menejer | `/smm` | SMM strategiya, kontent-reja, rubrikalar, profil upakovkasi |
 | 📋 Proyekt menejer | `/pm` | Loyiha rejasi, vazifalar, mas'ullar, muddatlar, SOP, status-hisobot |
 | 🎨 Dizayner | `/dizayner` | Vizual konsepsiya, TZ, palitra, AI-rasm promptlari, rasm tanqidi |
 | ✍️ Kopirayter | `/kopirayter` | Post va reklama matnlari, Reels ssenariy (Hook→Problem→Insight→Solution→CTA), KP |
-| 📊 Analitik | `/analitik` | KPI, reklama tahlili, ROMI/CAC/LTV, A/B test, CSV/PDF tahlil (+ web qidiruv) |
+| 📊 Analitik | `/analitik` | KPI, reklama tahlili, ROMI/CAC/LTV, A/B test, CSV/PDF tahlil |
 | 🎬 Video montajyor | `/montajyor` | Montaj rejasi, shot-list, retention montaj, rang/ovoz, eksport sozlamalari |
 
 ## Imkoniyatlar
+
+- **Internet va ijtimoiy tarmoqlar (barcha agentlarda, faqat o'qish):**
+  - internetdan qidiruv va istalgan sayt/maqolani o'qish;
+  - ochiq Telegram kanallar: postlar, ko'rishlar, obunachilar (`@kanal` yoki havola yuboring);
+  - Instagram (sozlansa): istalgan Business/Creator akkaunt profili va postlari,
+    hamda Bovari akkauntining statistikasi (qamrov, saqlash, ulashish, ko'rishlar).
+  Agentlar hech narsani nashr qilmaydi va hech kimga yozmaydi.
 
 - **Agent almashtirish** — pastki tugmalar, `/agentlar` yoki `/kopirayter <vazifa>` shaklida darhol vazifa bilan.
 - **👥 Jamoa rejimi** — `/jamoa <vazifa>`: koordinator vazifani 2–5 agentga taqsimlaydi, har bir agent
@@ -56,8 +63,26 @@ Agentlar Claude (Anthropic) modeli asosida ishlaydi va agentlik konteksti, metod
 | `CLAUDE_MODEL` | `claude-opus-5-5` | Model |
 | `CLAUDE_EFFORT` | `medium` | Fikrlash chuqurligi: `low` (arzon, tez) … `max`. Marketolog va Analitik doim `high` |
 | `HISTORY_TURNS` | `12` | Har bir agent eslab qoladigan oxirgi savol-javoblar soni |
-| `WEB_SEARCH` | `true` | Marketolog va Analitik uchun internet qidiruvi |
+| `WEB_SEARCH` | `true` | Barcha agentlar uchun internet (qidiruv, sahifa o'qish, Telegram kanallar) |
+| `META_ACCESS_TOKEN` | — | Instagram Graph API tokeni (pastda qarang) |
+| `INSTAGRAM_BUSINESS_ID` | — | Bovari Instagram Business akkaunt ID si |
+| `GRAPH_API_VERSION` | `v23.0` | Meta Graph API versiyasi |
 | `DB_PATH` | `data/bovari.db` | SQLite baza (tarix va statistika) |
+
+## Instagram'ni ulash
+
+Instagram ma'lumotlarini faqat rasmiy Graph API orqali olamiz (login/parol bilan kirish
+Instagram qoidalariga zid va akkaunt bloklanishiga olib keladi).
+
+1. Bovari Instagram akkaunti **Professional (Business yoki Creator)** bo'lsin va Facebook sahifaga ulangan bo'lsin.
+2. [developers.facebook.com](https://developers.facebook.com) → yangi ilova (Business turi) → **Instagram Graph API** ni qo'shing.
+3. Graph API Explorer'da `instagram_basic`, `instagram_manage_insights`, `pages_show_list`,
+   `pages_read_engagement` ruxsatlari bilan token oling va uni **uzoq muddatli** (long-lived) tokenga almashtiring.
+4. `GET /me/accounts?fields=instagram_business_account` so'rovi bilan Instagram Business ID ni oling.
+5. `.env` ga `META_ACCESS_TOKEN` va `INSTAGRAM_BUSINESS_ID` ni yozing va botni qayta ishga tushiring.
+
+Cheklovlar: boshqa akkauntlardan faqat Business/Creator profillar ko'rinadi (shaxsiy va yopiq
+akkauntlar yo'q); stories va boshqalarning qamrovi (reach) API orqali berilmaydi.
 
 ## Agentlarni moslashtirish
 
@@ -73,7 +98,8 @@ Barcha ko'rsatmalar `bovari_bot/agents.py` faylida:
 bovari_bot/
   agents.py      — missiya, qadriyatlar, 7 agent va koordinator ko'rsatmalari
   playbooks.py   — har bir agentning kasbiy standarti (metodlar, sifat chek-listi, tipik xatolar)
-  llm.py         — Claude API (adaptive thinking, web qidiruv, prompt cache, refusal fallback)
+  llm.py         — Claude API (adaptive thinking, web qidiruv/o'qish, asboblar sikli, prompt cache, refusal fallback)
+  social.py      — Telegram kanal va Instagram Graph API asboblari (faqat o'qish)
   bot.py         — Telegram handlerlari, klaviaturalar, jamoa rejimi
   storage.py     — SQLite: tanlangan agent, suhbat tarixi, xarajat logi
   formatting.py  — Markdown → Telegram HTML, uzun javoblarni bo'laklash
