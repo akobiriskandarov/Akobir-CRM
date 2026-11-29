@@ -10,6 +10,8 @@ def test_seven_agents():
     for a in AGENTS.values():
         assert "Bovari Agency" in a.system_prompt
         assert a.title in a.system_prompt
+        assert "Jamoa qadriyatlari" in a.system_prompt
+        assert "Kasbiy standart" in a.system_prompt
     assert PLAN_SCHEMA["properties"]["steps"]["items"]["properties"]["agent"]["enum"] == list(AGENTS)
 
 
@@ -55,3 +57,8 @@ def test_storage(tmp_path):
     assert s.history(1, "smm", 10)[0]["content"] == "x"
     s.log_usage(1, "smm", 100, 50, 10)
     assert s.usage_since(0)[0][:2] == ("smm", 1)
+
+
+def test_every_agent_has_playbook():
+    from bovari_bot.playbooks import PLAYBOOKS
+    assert set(PLAYBOOKS) == set(AGENTS)

@@ -71,7 +71,8 @@ Barcha ko'rsatmalar `bovari_bot/agents.py` faylida:
 
 ```
 bovari_bot/
-  agents.py      — 7 agent va koordinator ko'rsatmalari
+  agents.py      — missiya, qadriyatlar, 7 agent va koordinator ko'rsatmalari
+  playbooks.py   — har bir agentning kasbiy standarti (metodlar, sifat chek-listi, tipik xatolar)
   llm.py         — Claude API (adaptive thinking, web qidiruv, prompt cache, refusal fallback)
   bot.py         — Telegram handlerlari, klaviaturalar, jamoa rejimi
   storage.py     — SQLite: tanlangan agent, suhbat tarixi, xarajat logi
