@@ -238,7 +238,17 @@ function renderShell() {
     ' hisobida ishlayapsiz. Bu rejimni faqat siz ko‘rasiz.', h('div', { class: 'spacer' }),
     h('button', { class: 'btn sm dark', onclick: () => switchTo(null) }, '↩ Akobir hisobiga qaytish'));
   const main = h('main', { class: 'main', id: 'main' });
+  // Liquid Glass: faol bo'lim ostidagi shisha pufakcha eski joyidan yangisiga «oqib» o'tadi
+  const keys = NAV[u.role].map((x) => x[0]);
+  const idx = Math.max(0, keys.indexOf(S.view));
+  const prev = S.navIdx === undefined || S.navIdx >= keys.length ? idx : S.navIdx;
+  S.navIdx = idx;
+  nav.style.setProperty('--n', keys.length);
+  nav.style.setProperty('--i', prev);
+  nav.prepend(h('span', { class: 'n-glass' + (prev !== idx ? ' moving' : '') }));
+  main.dataset.dir = idx > prev ? 'fwd' : idx < prev ? 'back' : 'none';
   fill('#app', top, imp, main);
+  requestAnimationFrame(() => requestAnimationFrame(() => nav.style.setProperty('--i', idx)));
   renderView();
 }
 
@@ -511,6 +521,8 @@ function drawCart() {
   if (fab) {
     const n = lines.reduce((a, x) => a + x.q, 0);
     fab.classList.toggle('show', n > 0);
+    if (n !== S.fabN && n > 0) { fab.classList.remove('bump'); void fab.offsetWidth; fab.classList.add('bump'); }
+    S.fabN = n;
     fill(fab, h('span', null, `🛒 Savat · ${n} ta`), h('b', null, money(cartTotal())), h('span', null, 'Rasmiylashtirish ↓'));
   }
   const setQ = (pid, q) => { if (q <= 0) ws.cart.delete(pid); else ws.cart.set(pid, q); drawCart(); drawTiles(); };
