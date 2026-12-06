@@ -1,0 +1,47 @@
+"""demo/index.html ni yig'adi: static/ dagi haqiqiy interfeys + brauzer ichidagi soxta server."""
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+static = root.parent / "bovari_crm" / "static"
+css = (static / "style.css").read_text()
+app = (static / "app.js").read_text()
+reps = [
+    ("h('button', { class: 'btn', onclick: () => window.print() }, '🖨 Chop etish / PDF')", "null"),
+    ("await Notification.requestPermission(); e.target.remove();", "try { await Notification.requestPermission(); } catch (x) { /* */ } e.target.remove();"),
+    ("body {\n  font:", "body {\n  font:"),
+]
+for old, new in reps:
+    assert old in app or old in css, old
+    app = app.replace(old, new)
+css += """
+.demo-panel { position: fixed; left: 16px; bottom: 16px; z-index: 90; }
+.demo-in { width: 270px; background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+.demo-lb { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 6px; }
+"""
+html = f"""<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>BovariCRM demo</title>
+<style>
+{css}
+</style>
+</head>
+<body>
+<div id="app"><div class="boot">BovariCRM yuklanmoqda…</div></div>
+<div id="toasts"></div>
+<script>
+{(root / "mock.js").read_text()}
+</script>
+<script>
+{app}
+</script>
+<script>
+{(root / "panel.js").read_text()}
+</script>
+</body>
+</html>
+"""
+(root / "index.html").write_text(html)
+print("demo/index.html:", len(html), "bayt")
