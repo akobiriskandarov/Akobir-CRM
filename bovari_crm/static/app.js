@@ -103,6 +103,39 @@ function modal(title, body, actions) {
   return ov;
 }
 
+// ------------------------------------------------------------------ kun / tun rejimi
+const THEME_KEY = 'bcrm_theme';
+function savedTheme() { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } }
+function defaultTheme() {
+  const host = document.documentElement.dataset.theme; // ko'rish oynasi bergan rejim (bo'lsa)
+  if (host === 'dark' || host === 'light') return host;
+  return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function applyTheme(t) { document.documentElement.dataset.ui = t; }
+applyTheme(savedTheme() || defaultTheme());
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!savedTheme()) applyTheme(defaultTheme()); });
+
+const SUN = '<svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function themeButton(extra) {
+  const b = h('button', { class: 'theme-btn ' + (extra || ''), type: 'button', title: 'Kunduzgi / tungi rejim', 'aria-label': 'Kunduzgi yoki tungi rejim' });
+  b.innerHTML = SUN + MOON;
+  b.addEventListener('click', (ev) => {
+    const next = document.documentElement.dataset.ui === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* */ }
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce) { applyTheme(next); return; }
+    // yangi rejim tugmadan doira bo'lib yoyiladi
+    const r = b.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+    const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(() => applyTheme(next));
+    vt.ready.then(() => document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  });
+  return b;
+}
+
 // ------------------------------------------------------------------ holat
 const S = {
   me: null, view: null, bizId: null, products: [], live: [], knownCalls: null, pollTimer: null, tick: 0,
@@ -136,7 +169,7 @@ async function renderAuth(mode) {
   try { status = await api('GET', '/api/auth/status'); } catch (e) { /* tarmoq */ }
   mode = mode || (status.has_admin ? 'login' : 'register');
   const card = h('div', { class: 'auth-card stack' });
-  fill('#app', h('div', { class: 'auth-wrap' }, card));
+  fill('#app', h('div', { class: 'auth-wrap' }, card, themeButton('auth-theme')));
   const head = h('div', null, h('div', { class: 'brand' }, h('div', { class: 'logo' }, 'B'), 'BovariCRM'),
     h('div', { class: 'muted small' }, 'Qo‘ng‘iroqdan buyurtmagacha — bitta oynada'));
   const err = h('div', { class: 'err' });
@@ -232,7 +265,7 @@ function renderShell() {
   const bizName = me.business ? me.business.name : (u.role === 'admin' ? 'Barcha bizneslar' : '');
   const top = h('header', { class: 'topbar' },
     h('div', { class: 'brand' }, h('div', { class: 'logo' }, 'B'), 'BovariCRM'),
-    bizName && h('span', { class: 'biz-chip' }, bizName), nav, h('div', { class: 'spacer' }), accountMenu());
+    bizName && h('span', { class: 'biz-chip' }, bizName), nav, h('div', { class: 'spacer' }), themeButton(), accountMenu());
   const imp = me.impersonating && h('div', { class: 'imp-bar' },
     '👁 Siz hozir ', h('b', null, `${u.full_name || u.login} — ${u.role_title}${me.business ? ', ' + me.business.name : ''}`),
     ' hisobida ishlayapsiz. Bu rejimni faqat siz ko‘rasiz.', h('div', { class: 'spacer' }),
