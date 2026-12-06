@@ -1,6 +1,258 @@
 'use strict';
 /* BovariCRM — bitta sahifali interfeys (kompyuter uchun). Freymvorksiz, oddiy DOM. */
 
+// ------------------------------------------------------------------ til (o'zbekcha / ruscha)
+// Interfeys o'zbekcha yozilgan; ruscha tanlansa har bir matn tr() orqali tarjima qilinadi.
+const LANG_KEY = 'bcrm_lang';
+let LANG = (() => { try { return localStorage.getItem(LANG_KEY) === 'ru' ? 'ru' : 'uz'; } catch (e) { return 'uz'; } })();
+document.documentElement.lang = LANG;
+const normQ = (s) => s.replace(/['’ʼʻ`]/g, '‘');
+const RU = {
+  // umumiy
+  'BovariCRM': 'BovariCRM',
+  'Qo‘ng‘iroqdan buyurtmagacha — bitta oynada': 'От звонка до заказа — в одном окне',
+  'Tizimga kiring': 'Войдите в систему',
+  'Maydonlarni to‘g‘ri to‘ldiring': 'Заполните поля правильно',
+  'hozirgina': 'только что',
+  'Saqlash': 'Сохранить', 'Saqlandi': 'Сохранено', 'Bekor': 'Отмена', 'Yopish': 'Закрыть', 'O‘chirish': 'Удалить',
+  'Ochish': 'Открыть', 'Yaratish': 'Создать', 'Tozalash': 'Очистить', 'Nusxa': 'Копировать', 'Nusxalandi': 'Скопировано',
+  'Nusxalab bo‘lmadi — qo‘lda belgilang': 'Не удалось скопировать — выделите вручную', 'Yoqish': 'Включить',
+  'Topilmadi': 'Не найдено', 'Hech narsa topilmadi': 'Ничего не найдено', '🔍 Qidirish': '🔍 Поиск', 'Hammasi': 'Все',
+  'Kunduzgi / tungi rejim': 'Дневной / ночной режим', 'Kunduzgi yoki tungi rejim': 'Дневной или ночной режим',
+  'Tilni almashtirish': 'Сменить язык', 'Chiqish': 'Выйти',
+  // kirish
+  'Kirish': 'Войти', '← Kirish': '← Вход', '← Kirishga qaytish': '← Вернуться ко входу',
+  'Ro‘yxatdan o‘tish': 'Регистрация', 'Login': 'Логин', 'Parol': 'Пароль',
+  'Login (telefon, Gmail yoki iCloud)': 'Логин (телефон, Gmail или iCloud)', 'Telefon, Gmail yoki iCloud': 'Телефон, Gmail или iCloud',
+  '+998 90 123 45 67 yoki email': '+998 90 123 45 67 или email', 'Telefon yoki email': 'Телефон или email',
+  'Parolni unutdingizmi?': 'Забыли пароль?', 'Parolni ko‘rsatish': 'Показать пароль', 'Parolni yashirish': 'Скрыть пароль',
+  'Bu birinchi va asosiy — Akobir hisobi. Operator va asoschi hisoblarini keyin CRM ichida o‘zingiz yaratasiz.':
+    'Это первый и главный аккаунт — аккаунт Акобира. Аккаунты оператора и основателя вы создадите позже внутри CRM.',
+  '📱 Telefon': '📱 Телефон', '✉️ Gmail': '✉️ Gmail', ' iCloud': ' iCloud', '✉️ Email': '✉️ Email',
+  'Telefon raqam': 'Номер телефона', 'Gmail manzil': 'Адрес Gmail', 'iCloud manzil': 'Адрес iCloud',
+  'Ism-familiya': 'Имя и фамилия', 'Akobir Iskandarov': 'Акобир Искандаров', 'Istalgan parol': 'Любой пароль',
+  'Parol (uzunlik va belgi talabi yo‘q)': 'Пароль (без требований к длине и символам)', 'Saqlash va kirish': 'Сохранить и войти',
+  'Parolni tiklash': 'Восстановление пароля', 'Kod yuborish': 'Отправить код', 'Kodni kiriting': 'Введите код',
+  'Kodni qayta yuborish': 'Отправить код повторно', 'Tasdiqlash kodi': 'Код подтверждения',
+  'Yangi parol (talab yo‘q)': 'Новый пароль (без требований)', 'Parolni saqlash': 'Сохранить пароль', 'Parol yangilandi': 'Пароль обновлён',
+  'Ro‘yxatdan o‘tgan telefon yoki email’ni kiriting. Kod telefonga SMS, Gmail/iCloud’ga email bo‘lib keladi.':
+    'Введите телефон или email, указанный при регистрации. Код придёт SMS на телефон или письмом на Gmail/iCloud.',
+  'Parolni tiklash kodi shu loginga keladi: ': 'Код восстановления пароля придёт на этот логин: ',
+  '16 belgili ilova paroli': '16-значный пароль приложения', '↻ Yangilash': '↻ Обновить', 'marjadan': 'от маржи', 'oylik': 'ежемесячно',
+  '— ochish': '— открыть',
+  // rollar, holatlar, manbalar
+  'Akobir (administrator)': 'Акобир (администратор)', 'Akobir': 'Акобир', 'Asoschi': 'Основатель', 'Operator': 'Оператор',
+  'Buyurtma qildi': 'Заказал', 'Buyurtma qilmadi': 'Не заказал', 'Bekor qilindi': 'Отменён', 'Yetkazildi va to‘landi': 'Доставлен и оплачен',
+  'Jiringlayapti': 'Звонит', 'Gaplashildi': 'Разговор состоялся', 'O‘tkazib yuborildi': 'Пропущен',
+  'Instagram reklama': 'Реклама в Instagram', 'Facebook reklama': 'Реклама в Facebook', 'Asosiy raqam': 'Основной номер',
+  'Boshqa': 'Другое', 'Qo‘lda': 'Вручную', 'Asosiy': 'Основной', 'Setlar': 'Сеты', 'Rollar': 'Роллы',
+  // menyu (navigatsiya)
+  '📞 Qo‘ng‘iroqlar': '📞 Звонки', 'Faol buyurtmalar': 'Активные заказы', 'Buyurtmalar tarixi': 'История заказов',
+  'Mijozlar bazasi': 'База клиентов', '⚙️ Profil': '⚙️ Профиль', 'Oylik hisob': 'Месячный отчёт', 'Menyu va tannarx': 'Меню и себестоимость',
+  '⚙️ Sozlamalar': '⚙️ Настройки', 'Bizneslar': 'Бизнесы', 'Barcha bizneslar': 'Все бизнесы',
+  'Qo‘ng‘iroq': 'Звонки', 'Faol': 'Активные', 'Tarix': 'История', 'Mijozlar': 'Клиенты', 'Hisob': 'Отчёт', 'Menyu': 'Меню', 'Sozlama': 'Настройки',
+  // hisob menyusi
+  'Mening hisobim': 'Мой аккаунт', 'Hisobga o‘tish · faqat sizga ko‘rinadi': 'Переход в аккаунт · видно только вам',
+  'Oldingi hisobga qaytish': 'Вернуться в предыдущий аккаунт', '↩ Akobir hisobiga qaytish': '↩ Вернуться в аккаунт Акобира',
+  '👁 Siz hozir ': '👁 Сейчас вы работаете в аккаунте ', ' hisobida ishlayapsiz. Bu rejimni faqat siz ko‘rasiz.': '. Этот режим видите только вы.',
+  '→ Hisobga o‘tish': '→ Перейти в аккаунт',
+  // qo'ng'iroqlar / ish oynasi
+  'Kiruvchi qo‘ng‘iroqlar': 'Входящие звонки', 'Hozircha yangi qo‘ng‘iroq yo‘q.': 'Пока новых звонков нет.',
+  'Mijoz qo‘ng‘iroq qilishi bilan shu yerda chiqadi va ovozli signal beriladi.': 'Как только клиент позвонит, он появится здесь и прозвучит сигнал.',
+  'Qo‘ng‘iroq tizimdan tashqari keldimi? Raqamni yozing:': 'Звонок поступил мимо системы? Введите номер:',
+  'Mijoz raqami: 90 123 45 67': 'Номер клиента: 90 123 45 67', '🛵 Buyurtma ochish': '🛵 Открыть заказ',
+  'Qo‘ng‘iroq kelganda mijoz kartasi shu yerda ochiladi': 'При звонке здесь откроется карточка клиента',
+  'Chapdagi ro‘yxatdan qo‘ng‘iroqni bosing yoki raqamni qo‘lda kiriting.': 'Нажмите на звонок в списке слева или введите номер вручную.',
+  '🔔 Bildirishnomalarni yoqish': '🔔 Включить уведомления', 'Ro‘yxatdan olib tashlash': 'Убрать из списка',
+  'Yangi mijoz': 'Новый клиент', 'Yangi mijoz ': 'Новый клиент ', 'Ismsiz': 'Без имени', 'Ismsiz mijoz': 'Клиент без имени',
+  'Assalomu alaykum, ': 'Здравствуйте, ', '— ismini so‘rang va pastga yozing': '— спросите имя и запишите ниже',
+  'Mijoz ismi': 'Имя клиента', 'Murojaat': 'Обращение', 'Ism': 'Имя', 'Izoh': 'Комментарий',
+  '@instagram_nik': '@instagram_ник', 'Izoh: manzil, allergiya, odatiy buyurtma…': 'Комментарий: адрес, аллергия, обычный заказ…',
+  'Oxirgi buyurtmalar': 'Последние заказы', '↻ Takrorlash': '↻ Повторить', 'Buyurtma yo‘q': 'Заказов нет',
+  'Jami xarid: ': 'Всего покупок: ', 'Jami xarid': 'Всего покупок', 'Qo‘ng‘iroqlar: ': 'Звонков: ',
+  'Menyudan set yoki rollni bosing — savatga tushadi.': 'Нажмите на сет или ролл в меню — он попадёт в корзину.',
+  'Menyu bo‘sh. Asoschi yoki Akobir «Menyu va tannarx» bo‘limida set va rollarni kiritadi.':
+    'Меню пустое. Основатель или Акобир добавляет сеты и роллы в разделе «Меню и себестоимость».',
+  'Savat': 'Корзина', 'Manzil (ixtiyoriy)': 'Адрес (необязательно)', 'Izoh: vaqt, to‘lov turi…': 'Комментарий: время, способ оплаты…',
+  'Jami': 'Итого', 'Rasmiylashtirish ↓': 'Оформить ↓', '🛵 Buyurtma qildi': '🛵 Заказал', '✅ Yetkazildi va to‘landi': '✅ Доставлен и оплачен',
+  '💾 Saqlash (faol qoladi)': '💾 Сохранить (останется активным)', 'Tahrirni bekor qilish': 'Отменить редактирование',
+  'Buyurtmani saqlash uchun avval mijozni tanlang.': 'Чтобы сохранить заказ, сначала выберите клиента.',
+  'Yangi qo‘ng‘iroq — BovariCRM': 'Новый звонок — BovariCRM', '📞 Qo‘ng‘iroq! — BovariCRM': '📞 Звонок! — BovariCRM',
+  'Holat yangilandi': 'Статус обновлён',
+  // faol / tarix
+  'Hozir ishlanayotgan buyurtma yo‘q.': 'Сейчас нет заказов в работе.', '✎ Tahrirlash': '✎ Редактировать',
+  'Barcha holatlar': 'Все статусы', 'Bu filtr bo‘yicha yozuv yo‘q': 'По этому фильтру записей нет',
+  '🔍 Ism, telefon, @nik yoki №': '🔍 Имя, телефон, @ник или №', 'Sana': 'Дата', 'Mijoz': 'Клиент', 'Mahsulotlar': 'Товары',
+  'Summa': 'Сумма', 'Marja': 'Маржа', 'Holat': 'Статус', 'Operator: ': 'Оператор: ', 'Yetkazilgan: ': 'Доставлено: ',
+  '🖨 Chop etish / PDF': '🖨 Печать / PDF',
+  // mijozlar
+  '🔍 Ism, telefon yoki @nik bo‘yicha qidirish': '🔍 Поиск по имени, телефону или @нику', '+ Kontakt': '+ Контакт',
+  'Kontakt qo‘shish': 'Добавить контакт', 'Telefon': 'Телефон', 'Instagram': 'Instagram', 'Facebook': 'Facebook', 'Gmail': 'Gmail',
+  'Manba': 'Источник', 'Oxirgi qo‘ng‘iroq': 'Последний звонок', 'Qo‘ng‘iroqlar': 'Звонки', 'Buyurtmalar': 'Заказы',
+  'Bitta raqam — bitta kontakt. Qayta qo‘ng‘iroqlar shu kontaktga qo‘shiladi.': 'Один номер — один контакт. Повторные звонки добавляются к этому контакту.',
+  'Hozircha kontakt yo‘q. Har bir yangi qo‘ng‘iroq avtomatik shu yerga saqlanadi.': 'Контактов пока нет. Каждый новый звонок автоматически сохраняется здесь.',
+  'Qo‘ng‘iroq yozuvi yo‘q': 'Звонков нет',
+  // oylik hisob
+  'Tushum': 'Выручка', 'Mahsulot tannarxi': 'Себестоимость товаров', 'Fiks xizmat haqi': 'Фиксированная оплата',
+  'Jami xizmat haqi': 'Итого к оплате', 'fiks + foiz': 'фикс + процент', 'asoschi tasdiqlagan tannarx bo‘yicha': 'по себестоимости, утверждённой основателем',
+  'Bovari foiz haqi = (yetkazilgan va to‘langan buyurtmalar tushumi − mahsulot tannarxi) × ':
+    'Процент Bovari = (выручка доставленных и оплаченных заказов − себестоимость товаров) × ',
+  '.  Jami = ': '.  Итого = ', 'O‘rtacha chek': 'Средний чек', 'Konversiya (yetkazildi / barcha yozuvlar)': 'Конверсия (доставлено / все записи)',
+  'Noyob qo‘ng‘iroq qiluvchilar': 'Уникальные звонящие', 'Noyob': 'Уникальные', 'O‘tkazib yuborilgan': 'Пропущенные',
+  'Yangi kontaktlar': 'Новые контакты', 'Manbalar bo‘yicha qo‘ng‘iroqlar': 'Звонки по источникам', 'Eng ko‘p sotilgan': 'Самые продаваемые',
+  'Bu oy qo‘ng‘iroq yo‘q': 'В этом месяце звонков нет', 'Bu oy yetkazilgan buyurtma yo‘q': 'В этом месяце доставленных заказов нет',
+  'Mahsulot': 'Товар', 'Soni': 'Кол-во', 'Biznes': 'Бизнес',
+  // menyu
+  'Menyu bo‘sh. Yuqoridan birinchi set yoki rollni qo‘shing.': 'Меню пустое. Добавьте первый сет или ролл сверху.',
+  'Masalan: Filadelfiya set (24 dona)': 'Например: Филадельфия сет (24 шт.)', 'Kategoriya': 'Категория', 'Nomi': 'Название',
+  'Sotuv narxi': 'Цена продажи', 'Tannarx': 'Себестоимость', '+ Qo‘shish': '+ Добавить',
+  'Tannarxni asoschi tasdiqlaydi. Operator tannarxni ko‘rmaydi. Har bir buyurtmada narx va tannarx o‘sha paytdagi qiymatda saqlanadi — keyin o‘zgartirsangiz, o‘tgan oylar hisobi buzilmaydi.':
+    'Себестоимость утверждает основатель. Оператор себестоимость не видит. В каждом заказе цена и себестоимость сохраняются на момент заказа — если позже их изменить, отчёты прошлых месяцев не исказятся.',
+  // bizneslar va hisoblar
+  'Bizneslar va hisoblar': 'Бизнесы и аккаунты', 'Bizneslar (har birining buyurtmalari, mijozlari va hisoboti alohida saqlanadi)':
+    'Бизнесы (заказы, клиенты и отчёт каждого хранятся отдельно)', '+ Yangi biznes': '+ Новый бизнес',
+  'Keyingi mijozingizga CRM o‘rnatganda shu yerda alohida ish oynasi ochasiz. Standart: fiks 3.000.000 so‘m, 5%.':
+    'Когда будете внедрять CRM следующему клиенту, откройте здесь для него отдельное рабочее пространство. Стандарт: фикс 3.000.000 сум, 5%.',
+  'Biznes nomi': 'Название бизнеса', 'Yangi biznes nomi': 'Название нового бизнеса', 'Biznes qo‘shish': 'Добавить бизнес', 'Biznes qo‘shildi': 'Бизнес добавлен',
+  'Fiks xizmat haqi, so‘m': 'Фиксированная оплата, сум', 'Bovari foizi (marjadan), %': 'Процент Bovari (от маржи), %',
+  'Operator telefoni (qo‘ng‘iroq shu yerga yo‘naltiriladi)': 'Телефон оператора (звонок переадресуется сюда)',
+  'Hisoblar': 'Аккаунты', '+ Hisob qo‘shish': '+ Добавить аккаунт', 'Yangi hisob': 'Новый аккаунт', 'Hisob №': 'Аккаунт №',
+  'Usul': 'Способ', 'Rol': 'Роль', 'Hozir faol': 'Сейчас в работе', 'O‘chirilgan': 'Отключён', 'Biznessiz': 'Без бизнеса',
+  'Yangi parol (o‘zgartirmasangiz bo‘sh qoldiring)': 'Новый пароль (оставьте пустым, если не меняете)',
+  // sozlamalar
+  'Sozlamalar': 'Настройки', 'Sozlamalar va integratsiyalar': 'Настройки и интеграции', 'Hisob raqami': 'Номер аккаунта',
+  'Ro‘yxatdan o‘tish usuli': 'Способ регистрации', 'Parolni o‘zgartirish': 'Изменение пароля', 'Parolni almashtirish': 'Сменить пароль',
+  'Joriy parol': 'Текущий пароль', 'Yangi parol': 'Новый пароль', 'Parol o‘zgardi': 'Пароль изменён',
+  'Parolni tiklash kodi shu manzilga keladi: telefonga — SMS, Gmail/iCloud’ga — email.': 'Код восстановления пароля придёт на этот адрес: на телефон — SMS, на Gmail/iCloud — письмом.',
+  'Integratsiyalar — faqat Akobir ko‘radi': 'Интеграции — видит только Акобир', '📞 Telefoniya — Twilio': '📞 Телефония — Twilio',
+  'Twilio Console → Account Info': 'Twilio Console → Account Info', 'Account SID': 'Account SID', 'Auth Token': 'Auth Token',
+  'SMS jo‘natuvchi raqam (parol tiklash kodi uchun)': 'Номер отправителя SMS (для кода восстановления пароля)',
+  'Operator telefonida ko‘rinadigan raqam': 'Номер, который видит оператор', 'Mijoz raqami ko‘rinsin': 'Показывать номер клиента',
+  'Twilio raqami ko‘rinsin': 'Показывать номер Twilio', 'CRM manzili (Public URL)': 'Адрес CRM (Public URL)',
+  'https://crm.sizning-domen.uz': 'https://crm.vash-domen.uz', 'Voice webhook — Twilio raqamiga qo‘ying': 'Voice webhook — укажите в номере Twilio',
+  'Twilio Console → Phone Numbers → Active numbers → raqamni oching.': 'Twilio Console → Phone Numbers → Active numbers → откройте номер.',
+  '«Voice Configuration» → «A call comes in» → Webhook → yuqoridagi URL → HTTP POST → Save.': '«Voice Configuration» → «A call comes in» → Webhook → URL выше → HTTP POST → Save.',
+  'Sinov: o‘z telefoningizdan Twilio raqamiga qo‘ng‘iroq qiling — operator oynasida raqam chiqishi kerak.':
+    'Проверка: позвоните со своего телефона на номер Twilio — номер должен появиться в окне оператора.',
+  '📱 Kiruvchi raqamlar va reklama manbalari': '📱 Входящие номера и рекламные источники',
+  'Instagram va Facebook reklamasidagi «Qo‘ng‘iroq qilish» tugmasiga shu raqamlarni qo‘ying. Har bir manbaga alohida raqam bersangiz, oylik hisobda qaysi reklama qancha qo‘ng‘iroq olib kelgani ko‘rinadi.':
+    'Укажите эти номера в кнопке «Позвонить» в рекламе Instagram и Facebook. Если дать каждому источнику отдельный номер, в месячном отчёте будет видно, сколько звонков принесла каждая реклама.',
+  'Hali raqam ulanmagan.': 'Номера ещё не подключены.', 'Raqam': 'Номер', 'Ulangan': 'Подключён', 'Sozlanmagan': 'Не настроено',
+  'Izoh (masalan: Reels kampaniya)': 'Комментарий (например: кампания Reels)', '+ Ulash': '+ Подключить', 'Raqam ulandi': 'Номер подключён',
+  'Raqam uzilsinmi?': 'Отключить номер?',
+  'Pastda shu raqamni biznesga va manbaga (Instagram/Facebook) biriktiring.': 'Ниже привяжите этот номер к бизнесу и источнику (Instagram/Facebook).',
+  '🎧 Operator raqamlari': '🎧 Номера операторов', 'Kiruvchi qo‘ng‘iroq shu raqamga yo‘naltiriladi.': 'Входящий звонок переадресуется на этот номер.',
+  'Biznes kartasida operator telefonini kiriting — qo‘ng‘iroq o‘sha telefonga yo‘naltiriladi.': 'Укажите телефон оператора в карточке бизнеса — звонок будет переадресован на него.',
+  '✉️ Email (parol tiklash kodlari uchun)': '✉️ Email (для кодов восстановления пароля)', 'SMTP server': 'SMTP-сервер', 'Port': 'Порт',
+  'Login (email)': 'Логин (email)', 'Ilova paroli (App password)': 'Пароль приложения (App password)', 'Jo‘natuvchi (ixtiyoriy)': 'Отправитель (необязательно)',
+  'Gmail: Google hisobi → Xavfsizlik → 2 bosqichli tasdiqlash → Ilova parollari. iCloud: appleid.apple.com → Ilova uchun parollar.':
+    'Gmail: аккаунт Google → Безопасность → Двухэтапная аутентификация → Пароли приложений. iCloud: appleid.apple.com → Пароли приложений.',
+  'Test uchun: email yoki telefon': 'Для теста: email или телефон', 'Test yuborish': 'Отправить тест', 'Test yuborildi ✅': 'Тест отправлен ✅',
+  '🔌 Boshqa ATS / Instagram va Facebook': '🔌 Другая АТС / Instagram и Facebook',
+  'Agar keyinchalik mahalliy (+998) virtual ATS ishlatsangiz (OnlinePBX, Sipuni va h.k.), kiruvchi qo‘ng‘iroq haqida shu manzilga so‘rov yuborilsin: from, to (va ixtiyoriy call_id, status).':
+    'Если позже будете использовать местную (+998) виртуальную АТС (OnlinePBX, Sipuni и т. п.), пусть она отправляет запрос о входящем звонке на этот адрес: from, to (и необязательно call_id, status).',
+  'Instagram va Facebook reklamalari CRM’ga raqam orqali ulanadi: reklamadagi qo‘ng‘iroq tugmasi → yuqoridagi raqam → CRM manbani avtomatik belgilaydi.':
+    'Реклама в Instagram и Facebook подключается к CRM через номер: кнопка звонка в рекламе → номер выше → CRM автоматически определяет источник.',
+  'bovari@gmail.com': 'bovari@gmail.com',
+  // server xatolari
+  'Bu bo‘lim sizning hisobingiz uchun yopiq': 'Этот раздел закрыт для вашего аккаунта', 'Hisob biznesga biriktirilmagan': 'Аккаунт не привязан к бизнесу',
+  'Biznes topilmadi': 'Бизнес не найден', 'Avval biznes qo‘shing': 'Сначала добавьте бизнес',
+  'Ro‘yxatdan o‘tish yopiq. Hisobni Akobir yaratadi.': 'Регистрация закрыта. Аккаунт создаёт Акобир.',
+  'Telefon raqam kiriting': 'Введите номер телефона', 'Gmail manzil kiriting (…@gmail.com)': 'Введите адрес Gmail (…@gmail.com)',
+  'iCloud manzil kiriting (…@icloud.com)': 'Введите адрес iCloud (…@icloud.com)', 'Login yoki parol noto‘g‘ri': 'Неверный логин или пароль',
+  'Juda ko‘p urinish. 5 daqiqadan keyin qayta urinib ko‘ring.': 'Слишком много попыток. Попробуйте снова через 5 минут.',
+  'Hisob o‘chirilgan. Akobirga murojaat qiling.': 'Аккаунт отключён. Обратитесь к Акобиру.',
+  'Juda ko‘p so‘rov. 15 daqiqadan keyin urinib ko‘ring.': 'Слишком много запросов. Попробуйте через 15 минут.',
+  'Kod noto‘g‘ri yoki muddati o‘tgan': 'Код неверный или истёк', 'Urinishlar tugadi. Yangi kod so‘rang.': 'Попытки закончились. Запросите новый код.',
+  'Kod noto‘g‘ri': 'Неверный код', 'Hisob almashtirish faqat Akobir uchun': 'Переключать аккаунты может только Акобир',
+  'Hisob topilmadi': 'Аккаунт не найден', 'Joriy parol noto‘g‘ri': 'Текущий пароль неверный', 'Biznes nomini kiriting': 'Введите название бизнеса',
+  'Biznes nomi bo‘sh bo‘lmasin': 'Название бизнеса не должно быть пустым', 'Login, parol va rolni kiriting': 'Введите логин, пароль и роль',
+  'Akobir hisobi bitta bo‘ladi': 'Аккаунт Акобира может быть только один', 'Biznesni tanlang': 'Выберите бизнес', 'Bu login band': 'Этот логин занят',
+  'Akobir hisobini o‘zgartirib bo‘lmaydi': 'Аккаунт Акобира нельзя изменить', 'Akobir hisobini o‘chirib bo‘lmaydi': 'Аккаунт Акобира нельзя удалить',
+  'Mahsulot nomini kiriting': 'Введите название товара', 'Mahsulot topilmadi': 'Товар не найден', 'Nomi bo‘sh bo‘lmasin': 'Название не должно быть пустым',
+  'Mijoz topilmadi': 'Клиент не найден', 'Telefon raqamni kiriting': 'Введите номер телефона', 'Telefon raqam noto‘g‘ri': 'Неверный номер телефона',
+  'Bu raqam bilan kontakt allaqachon bor': 'Контакт с этим номером уже существует', 'Qo‘ng‘iroq topilmadi': 'Звонок не найден',
+  'Menyuda bunday mahsulot yo‘q': 'Такого товара нет в меню', 'Oy formati: YYYY-MM': 'Формат месяца: ГГГГ-ММ',
+  'Mijoz boshqa biznesga tegishli': 'Клиент относится к другому бизнесу', 'Mijoz telefonini kiriting': 'Введите телефон клиента',
+  'Savat bo‘sh — mahsulot tanlang': 'Корзина пуста — выберите товар', 'Buyurtma topilmadi': 'Заказ не найден',
+  'Yetkazilgan buyurtma tarkibini faqat asoschi yoki Akobir o‘zgartiradi': 'Состав доставленного заказа может менять только основатель или Акобир',
+  'Noto‘g‘ri rejim': 'Неверный режим', 'Raqam noto‘g‘ri': 'Неверный номер', 'Bu raqam allaqachon ulangan': 'Этот номер уже подключён',
+  'Raqam hech bir biznesga ulanmagan': 'Номер не привязан ни к одному бизнесу', 'Email noto‘g‘ri': 'Неверный email',
+  'Twilio SMS sozlanmagan (Account SID, Auth Token, SMS jo‘natuvchi raqam)': 'Twilio SMS не настроен (Account SID, Auth Token, номер отправителя SMS)',
+  'Email (SMTP) sozlanmagan': 'Email (SMTP) не настроен', 'Mijozni tanlang': 'Выберите клиента', 'Parolni kiriting': 'Введите пароль',
+  'Demo rejimda SMS/email yuborilmaydi — bu haqiqiy serverda ishlaydi.': 'В демо-режиме SMS/email не отправляются — это работает на реальном сервере.',
+  'Demo’da ro‘yxatdan o‘tish yopiq — tayyor hisoblar bilan kiring.': 'В демо регистрация закрыта — войдите через готовые аккаунты.',
+  // demo panel
+  'DEMO rejim': 'Демо-режим', 'Server va Twilio yo‘q: hammasi shu brauzerda. Narxlar shartli.': 'Без сервера и Twilio: всё работает в этом браузере. Цены условные.',
+  'Tez kirish (parol: demo)': 'Быстрый вход (пароль: demo)', 'Twilio o‘rniga': 'Вместо Twilio',
+  '📞 Jasur aka qo‘ng‘iroq qiladi': '📞 Звонит Жасур ака', '📞 Yangi mijoz qo‘ng‘iroq qiladi': '📞 Звонит новый клиент',
+  '↺ Demo ma’lumotlarni tiklash': '↺ Сбросить демо-данные', 'Demo boshidan boshlandi': 'Демо начато заново',
+  'Jasur aka qo‘ng‘iroq qilyapti… (2–3 soniyada chiqadi)': 'Звонит Жасур ака… (появится через 2–3 секунды)',
+};
+const RU_N = {}; for (const k of Object.keys(RU)) RU_N[normQ(k)] = RU[k];
+function plural(n, one, few, many) { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return many; if (d === 1) return one; if (d >= 2 && d <= 4) return few; return many; }
+const RU_PAT = [
+  [/^(\d+) ta kontakt$/, (m) => `${m[1]} ${plural(+m[1], 'контакт', 'контакта', 'контактов')}`],
+  [/^(\d+) daq oldin$/, (m) => `${m[1]} мин назад`],
+  [/^(\d+) soat oldin$/, (m) => `${m[1]} ч назад`],
+  [/^⏱ (\d+) daq$/, (m) => `⏱ ${m[1]} мин`],
+  [/^(\d+)-qo‘ng‘iroq$/, (m) => `${m[1]}-й звонок`],
+  [/^#(\d+): (.+)$/, (m) => `#${m[1]}: ${tr(m[2])}`],
+  [/^Buyurtma #(\d+)$/, (m) => `Заказ #${m[1]}`],
+  [/^Buyurtma #(\d+) bekor qilinsinmi\?$/, (m) => `Отменить заказ #${m[1]}?`],
+  [/^Buyurtma #(\d+) — tahrir$/, (m) => `Заказ #${m[1]} — редактирование`],
+  [/^Buyurtma #(\d+): (.+?)( · (.+))?$/, (m) => `Заказ #${m[1]}: ${tr(m[2])}${m[3] || ''}`],
+  [/^Hisob: (.+) \(([^()]+(?:\([^()]*\))?)\)$/, (m) => `Аккаунт: ${tr(m[1])} (${tr(m[2])})`],
+  [/^Hisob (\S+)$/, (m) => `Аккаунт ${m[1]}`],
+  [/^tushumning (.+)%$/, (m) => `${m[1]}% от выручки`],
+  [/^(\d+) ta yetkazilgan va to‘langan buyurtma$/, (m) => `Доставлено и оплачено заказов: ${m[1]}`],
+  [/^Bazaga qo‘shilgan: (.+)$/, (m) => `Добавлен в базу: ${m[1]}`],
+  [/^Yaratildi: (.+?)(?: · Yopildi: (.+))?$/, (m) => `Создан: ${m[1]}${m[2] ? ' · Закрыт: ' + m[2] : ''}`],
+  [/^Qo‘ng‘iroqlar \((\d+)\)$/, (m) => `Звонки (${m[1]})`],
+  [/^Buyurtmalar \((\d+)\)$/, (m) => `Заказы (${m[1]})`],
+  [/^(\d+) hisob · (\d+) raqam$/, (m) => `Аккаунтов: ${m[1]} · номеров: ${m[2]}`],
+  [/^(\d+) ta yozuv · yetkazilgan: (.+)$/, (m) => `Записей: ${m[1]} · доставлено: ${m[2]}`],
+  [/^(\d+) ta · (.+)$/, (m) => `${m[1]} шт. · ${m[2]}`],
+  [/^🛒 Savat · (\d+) ta$/, (m) => `🛒 Корзина · ${m[1]} шт.`],
+  [/^Bovari foiz haqi \((.+)%\)$/, (m) => `Процент Bovari (${m[1]}%)`],
+  [/^(\d+) ta mahsulot menyuda yo‘q — qo‘shilmadi$/, (m) => `Товаров нет в меню: ${m[1]} — не добавлены`],
+  [/^(\d+) ta mahsulot menyudan o‘chirilgan — tahrirda ko‘rinmaydi$/, (m) => `Удалено из меню товаров: ${m[1]} — в редактировании не показаны`],
+  [/^«(.+)» o‘chirilsinmi\? Tarixdagi buyurtmalar o‘zgarmaydi\.$/, (m) => `Удалить «${m[1]}»? Заказы в истории не изменятся.`],
+  [/^Xatolik \((\d+)\)$/, (m) => `Ошибка (${m[1]})`],
+  [/^Demo xatosi: (.+)$/, (m) => `Ошибка демо: ${m[1]}`],
+  [/^Yangi raqamdan qo‘ng‘iroq: (.+)$/, (m) => `Звонок с нового номера: ${m[1]}`],
+  [/^📞 (.+) · (\+?[\d ]+)$/, (m) => `📞 ${tr(m[1])} · ${m[2]}`],
+  [/^(.+) — (Akobir \(administrator\)|Asoschi|Operator)(, .+)?$/, (m) => `${m[1]} — ${tr(m[2])}${m[3] || ''}`],
+];
+/** Matnni joriy tilga o'giradi (o'zbekcha — o'zgarishsiz). */
+function tr(s) {
+  if (LANG === 'uz' || s === null || s === undefined) return s;
+  s = String(s);
+  if (!/[A-Za-z‘’']/.test(s)) return s;
+  const lead = s.match(/^\s*/)[0]; const trail = s.slice(lead.length).match(/\s*$/)[0];
+  const core = normQ(s.slice(lead.length, s.length - trail.length));
+  if (Object.prototype.hasOwnProperty.call(RU_N, core)) return lead + RU_N[core] + trail;
+  if (Object.prototype.hasOwnProperty.call(RU_N, normQ(s))) return RU_N[normQ(s)];
+  for (const [re, fn] of RU_PAT) { const m = re.exec(core); if (m) return lead + fn(m) + trail; }
+  if (core.includes(' · ')) return lead + core.split(' · ').map((p) => tr(p)).join(' · ') + trail;
+  return s;
+}
+function setLang(l) {
+  LANG = l; document.documentElement.lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* */ }
+}
+function langButton(extra) {
+  const b = h('button', { class: 'lang-btn ' + (extra || ''), type: 'button', title: 'Tilni almashtirish', 'aria-label': 'Tilni almashtirish' },
+    h('span', { class: LANG === 'uz' ? 'on' : '' }, 'UZ'), h('span', { class: LANG === 'ru' ? 'on' : '' }, 'RU'));
+  b.addEventListener('click', () => {
+    setLang(LANG === 'uz' ? 'ru' : 'uz');
+    const redraw = () => { if (S.me) renderShell(); else renderAuth(); window.dispatchEvent(new Event('bcrm-lang')); };
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !reduce) document.startViewTransition(redraw); else redraw();
+  });
+  return b;
+}
+
 // ------------------------------------------------------------------ yordamchilar
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -10,20 +262,22 @@ function h(tag, attrs, ...kids) {
       if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
       else if (k === 'class') el.className = v;
       else if (k === 'style') el.style.cssText = v;
-      else if (['value', 'checked', 'disabled', 'selected', 'type'].includes(k)) el[k] = v;
+      else if (k === 'value') el.value = attrs.disabled ? tr(v) : v;
+      else if (['checked', 'disabled', 'selected', 'type'].includes(k)) el[k] = v;
+      else if (k === 'placeholder' || k === 'title' || k === 'aria-label') el.setAttribute(k, tr(v));
       else el.setAttribute(k, v === true ? '' : v);
     }
   }
   const add = (k) => {
     if (k === null || k === undefined || k === false) return;
     if (Array.isArray(k)) return k.forEach(add);
-    el.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+    el.appendChild(k instanceof Node ? k : document.createTextNode(tr(String(k))));
   };
   kids.forEach(add);
   return el;
 }
 const $ = (sel) => document.querySelector(sel);
-function fill(el, ...kids) { if (typeof el === 'string') el = $(el); if (!el) return; el.replaceChildren(); kids.flat(Infinity).forEach((k) => k && el.appendChild(k instanceof Node ? k : document.createTextNode(k))); }
+function fill(el, ...kids) { if (typeof el === 'string') el = $(el); if (!el) return; el.replaceChildren(); kids.flat(Infinity).forEach((k) => k && el.appendChild(k instanceof Node ? k : document.createTextNode(tr(String(k))))); }
 
 async function api(method, url, body) {
   const opt = { method, headers: {} };
@@ -31,16 +285,16 @@ async function api(method, url, body) {
   const r = await fetch(url, opt);
   let data = null;
   try { data = await r.json(); } catch (e) { /* bo'sh javob */ }
-  if (r.status === 401 && !url.startsWith('/api/auth')) { stopPolling(); S.me = null; renderAuth(); throw new Error('Tizimga kiring'); }
+  if (r.status === 401 && !url.startsWith('/api/auth')) { stopPolling(); S.me = null; renderAuth(); throw new Error(tr('Tizimga kiring')); }
   if (!r.ok) {
     let msg = (data && data.detail) || `Xatolik (${r.status})`;
     if (Array.isArray(msg)) msg = 'Maydonlarni to‘g‘ri to‘ldiring';
-    throw new Error(msg);
+    throw new Error(tr(msg));
   }
   return data;
 }
 
-const money = (n) => (Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' so‘m';
+const money = (n) => (Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (LANG === 'ru' ? ' сум' : ' so‘m');
 const num = (n) => (Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 function phoneFmt(p) {
   if (!p) return '';
@@ -86,7 +340,7 @@ function pwField(attrs) {
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
     eye.innerHTML = show ? EYE_OFF : EYE;
-    eye.title = show ? 'Parolni yashirish' : 'Parolni ko‘rsatish';
+    eye.title = tr(show ? 'Parolni yashirish' : 'Parolni ko‘rsatish');
     input.focus();
   });
   const wrap = h('div', { class: 'pw' }, input, eye);
@@ -146,6 +400,8 @@ const NAV = {
   founder: [['active', 'Faol buyurtmalar'], ['history', 'Buyurtmalar tarixi'], ['contacts', 'Mijozlar bazasi'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar']],
   admin: [['admin', 'Bizneslar'], ['contacts', 'Mijozlar bazasi'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar']],
 };
+// ruscha yuqori menyu nomlari ixchamroq (sarlavhalar to'liq qoladi)
+const NAV_RU = { history: 'История', contacts: 'Клиенты' };
 // telefondagi pastki menyu uchun belgi va qisqa nom
 const SHORT = { calls: ['📞', 'Qo‘ng‘iroq'], active: ['🛵', 'Faol'], history: ['🗂', 'Tarix'], contacts: ['👥', 'Mijozlar'], report: ['📊', 'Hisob'], menu: ['🍣', 'Menyu'], admin: ['🏢', 'Bizneslar'], settings: ['⚙️', 'Sozlama'] };
 const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
@@ -169,7 +425,7 @@ async function renderAuth(mode) {
   try { status = await api('GET', '/api/auth/status'); } catch (e) { /* tarmoq */ }
   mode = mode || (status.has_admin ? 'login' : 'register');
   const card = h('div', { class: 'auth-card stack' });
-  fill('#app', h('div', { class: 'auth-wrap' }, card, themeButton('auth-theme')));
+  fill('#app', h('div', { class: 'auth-wrap' }, card, h('div', { class: 'auth-tools' }, langButton(), themeButton())));
   const head = h('div', null, h('div', { class: 'brand' }, h('div', { class: 'logo' }, 'B'), 'BovariCRM'),
     h('div', { class: 'muted small' }, 'Qo‘ng‘iroqdan buyurtmagacha — bitta oynada'));
   const err = h('div', { class: 'err' });
@@ -200,7 +456,7 @@ async function renderAuth(mode) {
   const seg = h('div', { class: 'seg' });
   const loginLabel = h('span', null, 'Telefon raqam');
   const drawSeg = () => fill(seg, ...Object.entries({ phone: '📱 Telefon', gmail: '✉️ Gmail', icloud: ' iCloud' }).map(([k, t]) =>
-    h('button', { type: 'button', class: method === k ? 'on' : '', onclick: () => { method = k; login.placeholder = PH[k]; loginLabel.textContent = k === 'phone' ? 'Telefon raqam' : (k === 'gmail' ? 'Gmail manzil' : 'iCloud manzil'); drawSeg(); login.focus(); } }, t)));
+    h('button', { type: 'button', class: method === k ? 'on' : '', onclick: () => { method = k; login.placeholder = PH[k]; loginLabel.textContent = tr(k === 'phone' ? 'Telefon raqam' : (k === 'gmail' ? 'Gmail manzil' : 'iCloud manzil')); drawSeg(); login.focus(); } }, t)));
   drawSeg();
   const submit = async (e) => {
     e.preventDefault(); err.textContent = '';
@@ -259,13 +515,13 @@ function renderShell() {
   const me = S.me;
   const u = me.user;
   const nav = h('nav', { class: 'nav' }, NAV[u.role].map(([k, t]) =>
-    h('button', { class: S.view === k ? 'on' : '', onclick: () => go(k) },
-      h('span', { class: 'n-ico' }, SHORT[k][0]), h('span', { class: 'n-long' }, t), h('span', { class: 'n-short' }, SHORT[k][1]),
+    h('button', { class: S.view === k ? 'on' : '', 'data-k': k, onclick: () => go(k) },
+      h('span', { class: 'n-ico' }, SHORT[k][0]), h('span', { class: 'n-long' }, (LANG === 'ru' && NAV_RU[k]) || t), h('span', { class: 'n-short' }, SHORT[k][1]),
       k === 'calls' && S.live.length ? h('span', { class: 'badge' }, S.live.length) : null)));
   const bizName = me.business ? me.business.name : (u.role === 'admin' ? 'Barcha bizneslar' : '');
   const top = h('header', { class: 'topbar' },
     h('div', { class: 'brand' }, h('div', { class: 'logo' }, 'B'), 'BovariCRM'),
-    bizName && h('span', { class: 'biz-chip' }, bizName), nav, h('div', { class: 'spacer' }), themeButton(), accountMenu());
+    bizName && h('span', { class: 'biz-chip' }, bizName), nav, h('div', { class: 'spacer' }), langButton(), themeButton(), accountMenu());
   const imp = me.impersonating && h('div', { class: 'imp-bar' },
     '👁 Siz hozir ', h('b', null, `${u.full_name || u.login} — ${u.role_title}${me.business ? ', ' + me.business.name : ''}`),
     ' hisobida ishlayapsiz. Bu rejimni faqat siz ko‘rasiz.', h('div', { class: 'spacer' }),
@@ -367,8 +623,8 @@ function startPolling() {
       S.knownCalls = new Set([...(S.knownCalls || []), ...live.map((c) => c.id)]);
       S.live = live;
       fresh.forEach(announceCall);
-      document.title = live.some((c) => c.status === 'ringing') ? '📞 Qo‘ng‘iroq! — BovariCRM' : 'BovariCRM';
-      const badgeHost = [...document.querySelectorAll('.nav button')].find((b) => b.textContent.includes('Qo‘ng‘iroqlar'));
+      document.title = tr(live.some((c) => c.status === 'ringing') ? '📞 Qo‘ng‘iroq! — BovariCRM' : 'BovariCRM');
+      const badgeHost = [...document.querySelectorAll('.nav button')].find((b) => b.dataset.k === 'calls');
       if (badgeHost) { badgeHost.querySelector('.badge')?.remove(); if (live.length) badgeHost.appendChild(h('span', { class: 'badge' }, live.length)); }
       if (S.view === 'calls') drawLive();
       if (S.view === 'active' && S.tick % 10 === 0) drawActiveList();
@@ -384,9 +640,9 @@ function callerName(c) { return c.contact_name ? `${c.contact_name}${c.contact_t
 function announceCall(c) {
   beep();
   const text = `📞 ${callerName(c)} · ${phoneFmt(c.from_number)}`;
-  toast(text + ' — ochish', 'call', () => { go('calls'); openContact(c.contact_id, c.id); });
+  toast(tr(text) + tr(' — ochish'), 'call', () => { go('calls'); openContact(c.contact_id, c.id); });
   if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-    const n = new Notification('Yangi qo‘ng‘iroq — BovariCRM', { body: text });
+    const n = new Notification(tr('Yangi qo‘ng‘iroq — BovariCRM'), { body: tr(text) });
     n.onclick = () => { window.focus(); go('calls'); openContact(c.contact_id, c.id); };
   }
 }
@@ -591,7 +847,7 @@ function drawCart() {
 async function submitOrder(status) {
   const ws = S.ws;
   const items = [...ws.cart.entries()].map(([product_id, qty]) => ({ product_id, qty }));
-  if (status === 'cancelled' && ws.editing && !confirm(`Buyurtma #${ws.editing} bekor qilinsinmi?`)) return;
+  if (status === 'cancelled' && ws.editing && !confirm(tr(`Buyurtma #${ws.editing} bekor qilinsinmi?`))) return;
   try {
     let o;
     if (ws.editing) o = await api('PATCH', `/api/orders/${ws.editing}`, { items, status, address: ws.address, note: ws.note });
@@ -629,7 +885,7 @@ async function drawActiveList() {
   fill('#active-count', list.length ? `${list.length} ta · ${money(list.reduce((s, o) => s + o.total, 0))}` : '');
   if (!list.length) { fill(el, h('div', { class: 'card empty' }, h('div', { class: 'big' }, '🛵'), 'Hozir ishlanayotgan buyurtma yo‘q.')); return; }
   const setStatus = async (o, status) => {
-    if (status === 'cancelled' && !confirm(`Buyurtma #${o.id} bekor qilinsinmi?`)) return;
+    if (status === 'cancelled' && !confirm(tr(`Buyurtma #${o.id} bekor qilinsinmi?`))) return;
     try { await api('PATCH', `/api/orders/${o.id}`, { status }); toast(`#${o.id}: ${STATUS[status]}`); drawActiveList(); } catch (e) { fail(e); }
   };
   fill(el, h('div', { class: 'orders-grid' }, list.map((o) => {
@@ -641,7 +897,7 @@ async function drawActiveList() {
       h('div', { class: 'items' }, o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')),
       o.address && h('div', { class: 'small' }, '📍 ' + o.address),
       o.note && h('div', { class: 'small muted' }, '💬 ' + o.note),
-      h('div', { class: 'small muted' }, 'Operator: ' + (o.operator_name || '—')),
+      h('div', { class: 'small muted' }, tr('Operator: ') + (o.operator_name || '—')),
       h('div', { class: 'row', style: 'margin-top:4px' },
         h('button', { class: 'btn green sm', onclick: () => setStatus(o, 'delivered') }, '✅ Yetkazildi va to‘landi'),
         h('button', { class: 'btn red-outline sm', onclick: () => setStatus(o, 'cancelled') }, 'Bekor qilindi'),
@@ -825,7 +1081,7 @@ async function viewMenu() {
           h('td', { style: 'width:150px' }, h('input', { class: 'input mono', type: 'number', min: '0', step: '1000', value: p.cost, onchange: (e) => { patch(p, { cost: Number(e.target.value) }).then(upd); } })),
           h('td', { class: 'num', style: 'width:150px' }, mg),
           h('td', { style: 'width:60px' }, h('input', { type: 'checkbox', checked: !!p.active, onchange: (e) => patch(p, { active: e.target.checked }) })),
-          h('td', { style: 'width:50px' }, h('button', { class: 'btn ghost sm', title: 'O‘chirish', onclick: async () => { if (!confirm(`«${p.name}» o‘chirilsinmi? Tarixdagi buyurtmalar o‘zgarmaydi.`)) return; await api('DELETE', `/api/products/${p.id}`).catch(fail); load(); } }, '🗑')));
+          h('td', { style: 'width:50px' }, h('button', { class: 'btn ghost sm', title: 'O‘chirish', onclick: async () => { if (!confirm(tr(`«${p.name}» o‘chirilsinmi? Tarixdagi buyurtmalar o‘zgarmaydi.`))) return; await api('DELETE', `/api/products/${p.id}`).catch(fail); load(); } }, '🗑')));
       }))));
   };
   const cat = h('select', { class: 'input', style: 'width:130px' }, Object.entries(CATS).map(([k, t]) => h('option', { value: k }, t)));
@@ -924,7 +1180,7 @@ async function viewSettings() {
         field('Login', h('input', { class: 'input mono', value: phoneFmt(u.login), disabled: true })),
         field('Ro‘yxatdan o‘tish usuli', h('input', { class: 'input', value: METHOD[u.login_method] || u.login_method, disabled: true }))),
       field('Ism-familiya', name),
-      h('div', { class: 'row' }, h('span', { class: 'small muted' }, 'Parolni tiklash kodi shu loginga keladi: ' + (u.login_method === 'phone' ? 'SMS' : 'email')), h('div', { class: 'spacer' }),
+      h('div', { class: 'row' }, h('span', { class: 'small muted' }, tr('Parolni tiklash kodi shu loginga keladi: ') + (u.login_method === 'phone' ? 'SMS' : 'email')), h('div', { class: 'spacer' }),
         h('button', { class: 'btn primary', onclick: async () => { try { await api('PATCH', '/api/profile', { full_name: name.value }); S.me = await api('GET', '/api/me'); toast('Saqlandi'); renderShell(); } catch (e) { fail(e); } } }, 'Saqlash'))));
   const pwCard = h('div', { class: 'card' },
     h('div', { class: 'card-head' }, h('h3', null, 'Parolni o‘zgartirish')),
@@ -975,7 +1231,7 @@ async function integrationsBlock() {
       h('div', { class: 'notice' }, 'Instagram va Facebook reklamasidagi «Qo‘ng‘iroq qilish» tugmasiga shu raqamlarni qo‘ying. Har bir manbaga alohida raqam bersangiz, oylik hisobda qaysi reklama qancha qo‘ng‘iroq olib kelgani ko‘rinadi.'),
       d.numbers.length ? h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Raqam', 'Biznes', 'Manba', 'Izoh', ''].map((t) => h('th', null, t)))),
         h('tbody', null, d.numbers.map((n) => h('tr', null, h('td', { class: 'mono' }, phoneFmt(n.number)), h('td', null, n.business_name), h('td', null, h('span', { class: 'tag ' + n.source }, d.sources[n.source])), h('td', { class: 'small' }, n.label),
-          h('td', null, h('button', { class: 'btn ghost sm', onclick: async () => { if (confirm('Raqam uzilsinmi?')) { await api('DELETE', `/api/numbers/${n.id}`).catch(fail); go('settings'); } } }, '🗑'))))))
+          h('td', null, h('button', { class: 'btn ghost sm', onclick: async () => { if (confirm(tr('Raqam uzilsinmi?'))) { await api('DELETE', `/api/numbers/${n.id}`).catch(fail); go('settings'); } } }, '🗑'))))))
         : h('div', { class: 'muted' }, 'Hali raqam ulanmagan.'),
       h('form', { class: 'row', onsubmit: async (e) => { e.preventDefault(); try { await api('POST', '/api/numbers', { business_id: Number(nb.value), number: nn.value, source: ns.value, label: nl.value }); toast('Raqam ulandi'); go('settings'); } catch (x) { fail(x); } } },
         nn, nb, ns, nl, h('button', { class: 'btn dark' }, '+ Ulash'))));

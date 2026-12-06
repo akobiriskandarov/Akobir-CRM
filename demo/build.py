@@ -33,7 +33,7 @@ html = f"""<!DOCTYPE html>
 </style>
 </head>
 <body>
-<div id="app"><div class="boot">BovariCRM yuklanmoqda…</div></div>
+<div id="app"><div class="boot">BovariCRM…</div></div>
 <div id="toasts"></div>
 <script>
 {(root / "mock.js").read_text()}

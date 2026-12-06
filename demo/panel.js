@@ -41,4 +41,5 @@
       : h('button', { class: 'btn dark sm', onclick: () => { open = true; draw(); } }, '🧪 DEMO'));
   }
   draw();
+  window.addEventListener('bcrm-lang', draw);
 })();

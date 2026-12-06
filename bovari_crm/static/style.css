@@ -1,7 +1,7 @@
 :root {
   --bg: #f4f5f8;
   --surface: #ffffff;
-  --surface-2: var(--surface-2);
+  --surface-2: #fafbfd;
   --hover: #f7f8fb;
   --text-2: #3a4256;
   --ring: #fff0e8;
@@ -98,14 +98,14 @@ label.field > span { display: block; font-size: 12px; color: var(--muted); margi
 .topbar { height: 56px; background: var(--dark); color: #fff; display: flex; align-items: center; padding: 0 18px; gap: 18px; position: sticky; top: 0; z-index: 20; }
 .topbar .brand { font-size: 17px; }
 .topbar .brand .logo { width: 30px; height: 30px; background: #232b42; }
-.biz-chip { padding: 4px 10px; border-radius: 99px; background: #232b42; color: #cfd5e6; font-size: 12px; font-weight: 600; }
+.biz-chip { white-space: nowrap; padding: 4px 10px; border-radius: 99px; background: #232b42; color: #cfd5e6; font-size: 12px; font-weight: 600; }
 .nav { display: flex; gap: 2px; height: 100%; }
 .nav button { position: relative; white-space: nowrap; background: none; border: 0; color: #aeb6ca; padding: 0 13px; cursor: pointer; font-weight: 600; height: 100%; border-bottom: 3px solid transparent; }
 .nav button:hover { color: #fff; }
 .nav button.on { color: #fff; border-bottom-color: var(--accent); }
 .nav .badge { position: absolute; top: 9px; right: 0; background: var(--accent); color: #fff; font-size: 11px; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 5px; }
 .menu-wrap { position: relative; }
-.acct-btn { display: flex; align-items: center; gap: 8px; background: #232b42; color: #fff; border: 0; padding: 6px 10px 6px 6px; border-radius: 99px; cursor: pointer; font-weight: 600; }
+.acct-btn { white-space: nowrap; display: flex; align-items: center; gap: 8px; background: #232b42; color: #fff; border: 0; padding: 6px 10px 6px 6px; border-radius: 99px; cursor: pointer; font-weight: 600; }
 .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--accent); color: #fff; flex: none; }
 .avatar.founder { background: #7a5af5; }
 .avatar.operator { background: var(--blue); }
@@ -249,6 +249,7 @@ ol.steps li + li { margin-top: 4px; }
   .nav .n-ico { display: block; font-size: 19px; line-height: 1; }
   .nav .n-short { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .nav .badge { top: 4px; right: calc(50% - 22px); }
+  html[lang=ru] .nav .n-short { font-size: 10px; letter-spacing: -.15px; }
   .imp-bar { flex-wrap: wrap; padding: 8px 12px; gap: 6px; font-size: 13px; }
   .imp-bar .spacer { display: none; }
   .main { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
@@ -440,9 +441,24 @@ ol.steps li + li { margin-top: 4px; }
 [data-ui=dark] .theme-btn .sun { transform: translateY(-26px) rotate(90deg); opacity: 0; }
 [data-ui=dark] .theme-btn .moon { transform: none; opacity: 1; }
 .theme-btn:active { transform: scale(.9); }
-.auth-theme { position: fixed; top: 14px; right: 14px; z-index: 5; }
+/* o'rtacha kenglikdagi ekranlar: yuqori panel bir qatorga sig'ishi uchun ixchamroq */
+@media (min-width: 861px) and (max-width: 1400px) {
+  .topbar { gap: 12px; padding: 0 14px; }
+  .nav button { padding: 0 9px; }
+  .acct-name { display: none; }
+}
+/* til tugmasi (UZ / RU) — kun/tun tugmasi yonida */
+.lang-btn { height: 36px; border-radius: 18px; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; padding: 3px; flex: none;
+  background: #232b42; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); font: 700 11.5px/1 inherit; font-family: inherit; letter-spacing: .04em; }
+.lang-btn span { display: grid; place-items: center; height: 30px; min-width: 30px; padding: 0 6px; border-radius: 15px; color: rgba(255, 255, 255, .55);
+  transition: background .35s cubic-bezier(.34, 1.56, .64, 1), color .25s; }
+.lang-btn span.on { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(255, 106, 61, .45); }
+.lang-btn:active { transform: scale(.94); }
+.topbar .lang-btn { margin-right: 8px; }
+.auth-tools { position: fixed; top: 14px; right: 14px; z-index: 5; display: flex; gap: 8px; align-items: center; }
 @media (max-width: 860px) {
-  .theme-btn { background: rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .theme-btn, .lang-btn { background: rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .topbar .lang-btn { margin-right: 6px; }
 }
 
 @media print {
