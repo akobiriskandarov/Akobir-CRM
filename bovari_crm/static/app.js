@@ -113,6 +113,9 @@ const NAV = {
   founder: [['active', 'Faol buyurtmalar'], ['history', 'Buyurtmalar tarixi'], ['contacts', 'Mijozlar bazasi'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar']],
   admin: [['admin', 'Bizneslar va hisoblar'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar va integratsiyalar']],
 };
+// telefondagi pastki menyu uchun belgi va qisqa nom
+const SHORT = { calls: ['📞', 'Qo‘ng‘iroq'], active: ['🛵', 'Faol'], history: ['🗂', 'Tarix'], contacts: ['👥', 'Mijozlar'], report: ['📊', 'Hisob'], menu: ['🍣', 'Menyu'], admin: ['🏢', 'Bizneslar'], settings: ['⚙️', 'Sozlama'] };
+const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 const role = () => S.me.user.role;
 const bizQ = () => (role() === 'admin' && S.bizId ? `business_id=${S.bizId}` : '');
 const withBiz = (url) => { const q = bizQ(); return q ? url + (url.includes('?') ? '&' : '?') + q : url; };
@@ -223,7 +226,8 @@ function renderShell() {
   const me = S.me;
   const u = me.user;
   const nav = h('nav', { class: 'nav' }, NAV[u.role].map(([k, t]) =>
-    h('button', { class: S.view === k ? 'on' : '', onclick: () => go(k) }, t,
+    h('button', { class: S.view === k ? 'on' : '', onclick: () => go(k) },
+      h('span', { class: 'n-ico' }, SHORT[k][0]), h('span', { class: 'n-long' }, t), h('span', { class: 'n-short' }, SHORT[k][1]),
       k === 'calls' && S.live.length ? h('span', { class: 'badge' }, S.live.length) : null)));
   const bizName = me.business ? me.business.name : (u.role === 'admin' ? 'Barcha bizneslar' : '');
   const top = h('header', { class: 'topbar' },
@@ -243,7 +247,7 @@ function accountMenu() {
   const u = me.user;
   const wrap = h('div', { class: 'menu-wrap' });
   const btn = h('button', { class: 'acct-btn', onclick: (e) => { e.stopPropagation(); toggle(); } },
-    h('span', { class: 'avatar ' + u.role }, initials(u.full_name || u.login)), u.full_name || u.login, ' ▾');
+    h('span', { class: 'avatar ' + u.role }, initials(u.full_name || u.login)), h('span', { class: 'acct-name' }, (u.full_name || u.login) + ' ▾'));
   let dd = null;
   const close = () => { if (dd) { dd.remove(); dd = null; document.removeEventListener('click', close); } };
   const toggle = () => {
@@ -378,8 +382,14 @@ async function viewCalls() {
         h('div', { class: 'small muted' }, 'Qo‘ng‘iroq tizimdan tashqari keldimi? Raqamni yozing:'),
         h('div', { class: 'row' }, manual, h('button', { class: 'btn dark' }, 'Ochish'))))),
     h('div', { class: 'stack' }, h('div', { class: 'card', id: 'contact-panel' }), h('div', { class: 'card', id: 'menu-panel' })),
-    h('div', { class: 'ws-col' }, h('div', { class: 'card', id: 'cart-panel' }))));
+    h('div', { class: 'ws-col' }, h('div', { class: 'card', id: 'cart-panel' }))),
+    h('button', { class: 'cart-fab', id: 'cart-fab', onclick: () => $('#cart-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }) }));
   drawLive(); drawContact(); drawMenu(); drawCart();
+  // savat ekranda ko'rinib turganda pastdagi «Savat» tugmasi yashiriladi
+  if ('IntersectionObserver' in window) {
+    const cartObserver = new IntersectionObserver(([e]) => { const f = $('#cart-fab'); if (f) f.classList.toggle('near', e.isIntersecting); });
+    cartObserver.observe($('#cart-panel'));
+  }
 }
 
 function drawLive() {
@@ -406,6 +416,7 @@ async function openContact(contactId, callId, keepCart) {
     S.ws.contact = c; S.ws.callId = callId;
     if (S.view !== 'calls') { S.view = 'calls'; renderShell(); return; }
     drawLive(); drawContact(); drawCart(); drawMenu();
+    if (isMobile()) $('#contact-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) { fail(e); }
 }
 
@@ -447,7 +458,7 @@ function drawContact() {
       h('div', { class: 'contact-grid' }, field('Ism', name), field('Murojaat', title), field('Instagram', ig)),
       field('Izoh', note),
       last.length ? h('div', null, h('div', { class: 'section-title' }, 'Oxirgi buyurtmalar'),
-        last.map((o) => h('div', { class: 'row', style: 'padding:6px 0;border-top:1px solid var(--line)' },
+        last.map((o) => h('div', { class: 'row last-order', style: 'padding:6px 0;border-top:1px solid var(--line)' },
           h('span', { class: 'small muted', style: 'width:110px' }, dt(o.created_at)),
           h('span', { style: 'flex:1' }, o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')),
           h('b', { class: 'mono' }, money(o.total)), h('span', { class: 'st ' + o.status }, o.status_title),
@@ -496,6 +507,12 @@ function drawCart() {
   const el = $('#cart-panel'); if (!el) return;
   const ws = S.ws;
   const lines = [...ws.cart.entries()].map(([pid, q]) => ({ p: S.products.find((x) => x.id === pid), q })).filter((x) => x.p);
+  const fab = $('#cart-fab');
+  if (fab) {
+    const n = lines.reduce((a, x) => a + x.q, 0);
+    fab.classList.toggle('show', n > 0);
+    fill(fab, h('span', null, `🛒 Savat · ${n} ta`), h('b', null, money(cartTotal())), h('span', null, 'Rasmiylashtirish ↓'));
+  }
   const setQ = (pid, q) => { if (q <= 0) ws.cart.delete(pid); else ws.cart.set(pid, q); drawCart(); drawTiles(); };
   const address = h('input', { class: 'input', placeholder: 'Manzil (ixtiyoriy)', value: ws.address, oninput: (e) => { ws.address = e.target.value; } });
   const note = h('input', { class: 'input', placeholder: 'Izoh: vaqt, to‘lov turi…', value: ws.note, oninput: (e) => { ws.note = e.target.value; } });
@@ -599,7 +616,7 @@ async function viewHistory() {
     const sum = list.filter((o) => o.status === 'delivered').reduce((s, o) => s + o.total, 0);
     fill('#hist-sum', `${list.length} ta yozuv · yetkazilgan: ${money(sum)}`);
     if (!list.length) { fill(box, h('div', { class: 'empty' }, 'Bu filtr bo‘yicha yozuv yo‘q')); return; }
-    fill(box, h('table', { class: 'tbl' },
+    fill(box, h('table', { class: 'tbl stack' },
       h('thead', null, h('tr', null, ['№', 'Sana', 'Mijoz', 'Telefon', 'Mahsulotlar', 'Summa', showCost && 'Marja', 'Holat', 'Operator'].filter(Boolean).map((t, i) => h('th', { class: ['Summa', 'Marja'].includes(t) ? 'num' : '' }, t)))),
       h('tbody', null, list.map((o) => h('tr', { class: 'click', onclick: () => orderModal(o, load) },
         h('td', { class: 'muted' }, o.id), h('td', { style: 'white-space:nowrap' }, dt(o.closed_at || o.created_at)),
@@ -645,7 +662,7 @@ async function viewContacts() {
     const list = await api('GET', withBiz('/api/contacts?q=' + encodeURIComponent(q)));
     fill('#ct-count', `${list.length} ta kontakt`);
     if (!list.length) { fill(box, h('div', { class: 'empty' }, q ? 'Topilmadi' : 'Hozircha kontakt yo‘q. Har bir yangi qo‘ng‘iroq avtomatik shu yerga saqlanadi.')); return; }
-    fill(box, h('table', { class: 'tbl' },
+    fill(box, h('table', { class: 'tbl stack' },
       h('thead', null, h('tr', null, ['Ism', 'Telefon', 'Instagram', 'Manba', 'Qo‘ng‘iroqlar', 'Buyurtmalar', 'Jami xarid', 'Oxirgi qo‘ng‘iroq'].map((t) => h('th', { class: ['Qo‘ng‘iroqlar', 'Buyurtmalar', 'Jami xarid'].includes(t) ? 'num' : '' }, t)))),
       h('tbody', null, list.map((c) => h('tr', { class: 'click', onclick: () => contactDrawer(c.id, load) },
         h('td', null, c.name ? h('b', null, `${c.name}${c.title ? ' ' + c.title : ''}`) : h('span', { class: 'muted' }, 'Ismsiz')),
@@ -816,7 +833,7 @@ async function viewAdmin() {
         newBiz, h('button', { class: 'btn dark' }, 'Biznes qo‘shish'))),
     h('div', { class: 'row', style: 'margin:22px 0 10px' }, h('div', { class: 'section-title', style: 'margin:0' }, 'Hisoblar'), h('div', { class: 'spacer' }),
       h('button', { class: 'btn dark', onclick: () => userModal(null, bizs) }, '+ Hisob qo‘shish')),
-    h('div', { class: 'card' }, h('table', { class: 'tbl' },
+    h('div', { class: 'card' }, h('table', { class: 'tbl stack' },
       h('thead', null, h('tr', null, ['Hisob №', 'Ism-familiya', 'Login', 'Usul', 'Rol', 'Biznes', 'Holat', ''].map((t) => h('th', null, t)))),
       h('tbody', null, userRows))));
 }
@@ -948,5 +965,14 @@ async function integrationsBlock() {
       h('div', { class: 'muted small' }, 'Instagram va Facebook reklamalari CRM’ga raqam orqali ulanadi: reklamadagi qo‘ng‘iroq tugmasi → yuqoridagi raqam → CRM manbani avtomatik belgilaydi.')));
   return h('div', { class: 'stack', style: 'margin-top:18px' }, h('div', { class: 'section-title' }, 'Integratsiyalar — faqat Akobir ko‘radi'), twilio, h('div', { class: 'grid2' }, numbers, operators), h('div', { class: 'grid2' }, smtpCard, pbx));
 }
+
+// telefonda jadval kataklari ustun nomi bilan ko'rsatiladi (.stack)
+new MutationObserver(() => {
+  for (const c of document.querySelectorAll('table.stack td:not([data-l])')) {
+    let i = 0; let p = c; while ((p = p.previousElementSibling)) i += p.colSpan;
+    const head = c.closest('table').querySelector('thead tr');
+    c.dataset.l = head && head.cells[i] ? head.cells[i].textContent : '';
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
 
 boot();

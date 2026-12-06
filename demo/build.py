@@ -16,13 +16,14 @@ for old, new in reps:
 css += """
 .demo-panel { position: fixed; left: 16px; bottom: 16px; z-index: 90; }
 .demo-in { width: 270px; background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+@media (max-width: 860px) { .demo-panel { left: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); } .demo-in { width: calc(100vw - 24px); } .cart-fab.show { bottom: calc(126px + env(safe-area-inset-bottom)); } }
 .demo-lb { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 6px; }
 """
 html = f"""<!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1280">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BovariCRM demo</title>
 <style>
 {css}

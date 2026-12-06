@@ -5,11 +5,12 @@
   const box = document.createElement('div');
   box.className = 'demo-panel';
   document.body.appendChild(box);
-  let open = true;
+  let open = !window.matchMedia('(max-width: 860px)').matches;
   async function quick(phone) {
     BCRM_DEMO.login(phone);
     S.me = await api('GET', '/api/me'); S.view = null; S.knownCalls = null; S.live = [];
     afterLogin();
+    if (window.matchMedia('(max-width: 860px)').matches) { open = false; draw(); }
   }
   async function ring(existing) {
     try {
@@ -17,6 +18,7 @@
       else if (S.me.user.role !== 'operator') {
         if (S.me.can_switch) await switchTo(3); else await quick('+998900000003');
       }
+      if (window.matchMedia('(max-width: 860px)').matches) { open = false; draw(); }
       if (S.view !== 'calls') go('calls');
       const r = BCRM_DEMO.call(existing);
       toast(existing ? 'Jasur aka qo‘ng‘iroq qilyapti… (2–3 soniyada chiqadi)' : `Yangi raqamdan qo‘ng‘iroq: ${r.contact.phone}`);
@@ -36,7 +38,7 @@
         h('button', { class: 'btn primary sm block', onclick: () => ring(true) }, '📞 Jasur aka qo‘ng‘iroq qiladi'),
         h('button', { class: 'btn dark sm block', style: 'margin-top:6px', onclick: () => ring(false) }, '📞 Yangi mijoz qo‘ng‘iroq qiladi'),
         h('button', { class: 'link small', style: 'margin-top:8px', onclick: async () => { BCRM_DEMO.reset(); S.me = null; stopPolling(); renderAuth('login'); toast('Demo boshidan boshlandi'); } }, '↺ Demo ma’lumotlarni tiklash'))
-      : h('button', { class: 'btn dark sm', onclick: () => { open = true; draw(); } }, 'DEMO ▸'));
+      : h('button', { class: 'btn dark sm', onclick: () => { open = true; draw(); } }, '🧪 DEMO'));
   }
   draw();
 })();

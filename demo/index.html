@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1280">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BovariCRM demo</title>
 <style>
 :root {
@@ -26,7 +26,7 @@
 html, body { margin: 0; height: 100%; }
 body {
   font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: var(--text); background: var(--bg); min-width: 1100px;
+  color: var(--text); background: var(--bg);
 }
 .boot { padding: 40px; color: var(--muted); }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -229,6 +229,81 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 6px 0 10px; }
 ol.steps { margin: 0; padding-left: 18px; color: #3a4256; font-size: 13px; }
 ol.steps li + li { margin-top: 4px; }
+/* ---------- telefon ---------- */
+.nav .n-ico, .nav .n-short { display: none; }
+.cart-fab { display: none; }
+@media (max-width: 860px) {
+  body { font-size: 15px; }
+  .input, select.input, textarea.input { font-size: 16px; }
+  .topbar { height: 52px; padding: 0 12px; gap: 10px; }
+  .topbar .brand { font-size: 16px; }
+  .biz-chip { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-btn { padding: 4px; }
+  .acct-btn .acct-name { display: none; }
+  .dropdown { position: fixed; right: 8px; left: 8px; top: 58px; width: auto; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    background: var(--dark); z-index: 40; gap: 0; border-top: 1px solid #232b42; }
+  .nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 2px;
+    border-bottom: 0; border-top: 3px solid transparent; font-size: 11px; min-width: 0; }
+  .nav button.on { border-bottom: 0; border-top-color: var(--accent); }
+  .nav .n-long { display: none; }
+  .nav .n-ico { display: block; font-size: 19px; line-height: 1; }
+  .nav .n-short { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .nav .badge { top: 4px; right: calc(50% - 22px); }
+  .imp-bar { flex-wrap: wrap; padding: 8px 12px; gap: 6px; font-size: 13px; }
+  .imp-bar .spacer { display: none; }
+  .main { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
+  .page-head { flex-wrap: wrap; gap: 8px; }
+  .page-head .spacer { flex-basis: 100%; height: 0; }
+  .row { flex-wrap: wrap; }
+  .filters { flex-wrap: wrap; }
+  .filters .input { width: 100% !important; }
+  .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .kpi { padding: 12px; }
+  .kpi .vl { font-size: 18px; }
+  .kpi.hero { grid-column: 1 / -1; }
+  .kpi.hero .vl { font-size: 26px; }
+  .minis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .card { overflow-x: auto; }
+  .card-head { flex-wrap: wrap; }
+  .ws { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ws-col { position: static; max-height: none; }
+  #live-list { max-height: 260px !important; }
+  .contact-grid { grid-template-columns: minmax(0, 1fr) 96px; }
+  .contact-grid > :last-child { grid-column: 1 / -1; }
+  .greet { font-size: 19px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { min-height: 78px; padding: 10px; }
+  .qty button { width: 40px; height: 40px; }
+  .btn { min-height: 42px; }
+  .btn.sm { min-height: 36px; }
+  .cart-fab.show { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 35;
+    align-items: center; justify-content: space-between; gap: 8px; border: 0; border-radius: 12px; padding: 12px 14px;
+    background: var(--accent); color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(255, 106, 61, .45); cursor: pointer; }
+  .cart-fab span:last-child { font-size: 12px; opacity: .9; }
+  .orders-grid { grid-template-columns: minmax(0, 1fr); }
+  .modal { width: calc(100vw - 24px); max-height: 90vh; overflow: auto; }
+  .drawer { width: 100%; }
+  .auth-wrap { padding: 16px; }
+  .auth-card { width: 100%; padding: 22px; }
+  #toasts { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .toast { max-width: none; }
+  .tbl th, .tbl td { padding: 9px 10px; }
+  table.stack thead { display: none; }
+  table.stack tr { display: grid; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  table.stack td { display: flow-root; border: 0; padding: 3px 0 3px 7.5em; text-align: left; }
+  table.stack td::before { content: attr(data-l); float: left; width: 7em; margin-left: -7.5em; color: var(--muted); font-size: 12px; font-weight: 600; }
+  table.stack td:empty { display: none; }
+  table.stack td.num { white-space: normal; }
+  table.stack td.num { text-align: left; }
+  .cart-fab.show.near { display: none; }
+  .last-order { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  .last-order > span:first-child { width: auto !important; grid-column: 1 / -1; }
+  .last-order > span:nth-child(2) { grid-column: 1 / -1; }
+  .toast { padding: 9px 12px; font-size: 14px; }
+}
+
 @media print {
   .topbar, .imp-bar, .no-print { display: none !important; }
   body { background: #fff; min-width: 0; }
@@ -237,6 +312,7 @@ ol.steps li + li { margin-top: 4px; }
 
 .demo-panel { position: fixed; left: 16px; bottom: 16px; z-index: 90; }
 .demo-in { width: 270px; background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+@media (max-width: 860px) { .demo-panel { left: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); } .demo-in { width: calc(100vw - 24px); } .cart-fab.show { bottom: calc(126px + env(safe-area-inset-bottom)); } }
 .demo-lb { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 6px; }
 
 </style>
@@ -649,6 +725,9 @@ const NAV = {
   founder: [['active', 'Faol buyurtmalar'], ['history', 'Buyurtmalar tarixi'], ['contacts', 'Mijozlar bazasi'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar']],
   admin: [['admin', 'Bizneslar va hisoblar'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar va integratsiyalar']],
 };
+// telefondagi pastki menyu uchun belgi va qisqa nom
+const SHORT = { calls: ['📞', 'Qo‘ng‘iroq'], active: ['🛵', 'Faol'], history: ['🗂', 'Tarix'], contacts: ['👥', 'Mijozlar'], report: ['📊', 'Hisob'], menu: ['🍣', 'Menyu'], admin: ['🏢', 'Bizneslar'], settings: ['⚙️', 'Sozlama'] };
+const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 const role = () => S.me.user.role;
 const bizQ = () => (role() === 'admin' && S.bizId ? `business_id=${S.bizId}` : '');
 const withBiz = (url) => { const q = bizQ(); return q ? url + (url.includes('?') ? '&' : '?') + q : url; };
@@ -759,7 +838,8 @@ function renderShell() {
   const me = S.me;
   const u = me.user;
   const nav = h('nav', { class: 'nav' }, NAV[u.role].map(([k, t]) =>
-    h('button', { class: S.view === k ? 'on' : '', onclick: () => go(k) }, t,
+    h('button', { class: S.view === k ? 'on' : '', onclick: () => go(k) },
+      h('span', { class: 'n-ico' }, SHORT[k][0]), h('span', { class: 'n-long' }, t), h('span', { class: 'n-short' }, SHORT[k][1]),
       k === 'calls' && S.live.length ? h('span', { class: 'badge' }, S.live.length) : null)));
   const bizName = me.business ? me.business.name : (u.role === 'admin' ? 'Barcha bizneslar' : '');
   const top = h('header', { class: 'topbar' },
@@ -779,7 +859,7 @@ function accountMenu() {
   const u = me.user;
   const wrap = h('div', { class: 'menu-wrap' });
   const btn = h('button', { class: 'acct-btn', onclick: (e) => { e.stopPropagation(); toggle(); } },
-    h('span', { class: 'avatar ' + u.role }, initials(u.full_name || u.login)), u.full_name || u.login, ' ▾');
+    h('span', { class: 'avatar ' + u.role }, initials(u.full_name || u.login)), h('span', { class: 'acct-name' }, (u.full_name || u.login) + ' ▾'));
   let dd = null;
   const close = () => { if (dd) { dd.remove(); dd = null; document.removeEventListener('click', close); } };
   const toggle = () => {
@@ -914,8 +994,14 @@ async function viewCalls() {
         h('div', { class: 'small muted' }, 'Qo‘ng‘iroq tizimdan tashqari keldimi? Raqamni yozing:'),
         h('div', { class: 'row' }, manual, h('button', { class: 'btn dark' }, 'Ochish'))))),
     h('div', { class: 'stack' }, h('div', { class: 'card', id: 'contact-panel' }), h('div', { class: 'card', id: 'menu-panel' })),
-    h('div', { class: 'ws-col' }, h('div', { class: 'card', id: 'cart-panel' }))));
+    h('div', { class: 'ws-col' }, h('div', { class: 'card', id: 'cart-panel' }))),
+    h('button', { class: 'cart-fab', id: 'cart-fab', onclick: () => $('#cart-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }) }));
   drawLive(); drawContact(); drawMenu(); drawCart();
+  // savat ekranda ko'rinib turganda pastdagi «Savat» tugmasi yashiriladi
+  if ('IntersectionObserver' in window) {
+    const cartObserver = new IntersectionObserver(([e]) => { const f = $('#cart-fab'); if (f) f.classList.toggle('near', e.isIntersecting); });
+    cartObserver.observe($('#cart-panel'));
+  }
 }
 
 function drawLive() {
@@ -942,6 +1028,7 @@ async function openContact(contactId, callId, keepCart) {
     S.ws.contact = c; S.ws.callId = callId;
     if (S.view !== 'calls') { S.view = 'calls'; renderShell(); return; }
     drawLive(); drawContact(); drawCart(); drawMenu();
+    if (isMobile()) $('#contact-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) { fail(e); }
 }
 
@@ -983,7 +1070,7 @@ function drawContact() {
       h('div', { class: 'contact-grid' }, field('Ism', name), field('Murojaat', title), field('Instagram', ig)),
       field('Izoh', note),
       last.length ? h('div', null, h('div', { class: 'section-title' }, 'Oxirgi buyurtmalar'),
-        last.map((o) => h('div', { class: 'row', style: 'padding:6px 0;border-top:1px solid var(--line)' },
+        last.map((o) => h('div', { class: 'row last-order', style: 'padding:6px 0;border-top:1px solid var(--line)' },
           h('span', { class: 'small muted', style: 'width:110px' }, dt(o.created_at)),
           h('span', { style: 'flex:1' }, o.items.map((i) => `${i.name} ×${i.qty}`).join(', ')),
           h('b', { class: 'mono' }, money(o.total)), h('span', { class: 'st ' + o.status }, o.status_title),
@@ -1032,6 +1119,12 @@ function drawCart() {
   const el = $('#cart-panel'); if (!el) return;
   const ws = S.ws;
   const lines = [...ws.cart.entries()].map(([pid, q]) => ({ p: S.products.find((x) => x.id === pid), q })).filter((x) => x.p);
+  const fab = $('#cart-fab');
+  if (fab) {
+    const n = lines.reduce((a, x) => a + x.q, 0);
+    fab.classList.toggle('show', n > 0);
+    fill(fab, h('span', null, `🛒 Savat · ${n} ta`), h('b', null, money(cartTotal())), h('span', null, 'Rasmiylashtirish ↓'));
+  }
   const setQ = (pid, q) => { if (q <= 0) ws.cart.delete(pid); else ws.cart.set(pid, q); drawCart(); drawTiles(); };
   const address = h('input', { class: 'input', placeholder: 'Manzil (ixtiyoriy)', value: ws.address, oninput: (e) => { ws.address = e.target.value; } });
   const note = h('input', { class: 'input', placeholder: 'Izoh: vaqt, to‘lov turi…', value: ws.note, oninput: (e) => { ws.note = e.target.value; } });
@@ -1135,7 +1228,7 @@ async function viewHistory() {
     const sum = list.filter((o) => o.status === 'delivered').reduce((s, o) => s + o.total, 0);
     fill('#hist-sum', `${list.length} ta yozuv · yetkazilgan: ${money(sum)}`);
     if (!list.length) { fill(box, h('div', { class: 'empty' }, 'Bu filtr bo‘yicha yozuv yo‘q')); return; }
-    fill(box, h('table', { class: 'tbl' },
+    fill(box, h('table', { class: 'tbl stack' },
       h('thead', null, h('tr', null, ['№', 'Sana', 'Mijoz', 'Telefon', 'Mahsulotlar', 'Summa', showCost && 'Marja', 'Holat', 'Operator'].filter(Boolean).map((t, i) => h('th', { class: ['Summa', 'Marja'].includes(t) ? 'num' : '' }, t)))),
       h('tbody', null, list.map((o) => h('tr', { class: 'click', onclick: () => orderModal(o, load) },
         h('td', { class: 'muted' }, o.id), h('td', { style: 'white-space:nowrap' }, dt(o.closed_at || o.created_at)),
@@ -1181,7 +1274,7 @@ async function viewContacts() {
     const list = await api('GET', withBiz('/api/contacts?q=' + encodeURIComponent(q)));
     fill('#ct-count', `${list.length} ta kontakt`);
     if (!list.length) { fill(box, h('div', { class: 'empty' }, q ? 'Topilmadi' : 'Hozircha kontakt yo‘q. Har bir yangi qo‘ng‘iroq avtomatik shu yerga saqlanadi.')); return; }
-    fill(box, h('table', { class: 'tbl' },
+    fill(box, h('table', { class: 'tbl stack' },
       h('thead', null, h('tr', null, ['Ism', 'Telefon', 'Instagram', 'Manba', 'Qo‘ng‘iroqlar', 'Buyurtmalar', 'Jami xarid', 'Oxirgi qo‘ng‘iroq'].map((t) => h('th', { class: ['Qo‘ng‘iroqlar', 'Buyurtmalar', 'Jami xarid'].includes(t) ? 'num' : '' }, t)))),
       h('tbody', null, list.map((c) => h('tr', { class: 'click', onclick: () => contactDrawer(c.id, load) },
         h('td', null, c.name ? h('b', null, `${c.name}${c.title ? ' ' + c.title : ''}`) : h('span', { class: 'muted' }, 'Ismsiz')),
@@ -1352,7 +1445,7 @@ async function viewAdmin() {
         newBiz, h('button', { class: 'btn dark' }, 'Biznes qo‘shish'))),
     h('div', { class: 'row', style: 'margin:22px 0 10px' }, h('div', { class: 'section-title', style: 'margin:0' }, 'Hisoblar'), h('div', { class: 'spacer' }),
       h('button', { class: 'btn dark', onclick: () => userModal(null, bizs) }, '+ Hisob qo‘shish')),
-    h('div', { class: 'card' }, h('table', { class: 'tbl' },
+    h('div', { class: 'card' }, h('table', { class: 'tbl stack' },
       h('thead', null, h('tr', null, ['Hisob №', 'Ism-familiya', 'Login', 'Usul', 'Rol', 'Biznes', 'Holat', ''].map((t) => h('th', null, t)))),
       h('tbody', null, userRows))));
 }
@@ -1485,6 +1578,15 @@ async function integrationsBlock() {
   return h('div', { class: 'stack', style: 'margin-top:18px' }, h('div', { class: 'section-title' }, 'Integratsiyalar — faqat Akobir ko‘radi'), twilio, h('div', { class: 'grid2' }, numbers, operators), h('div', { class: 'grid2' }, smtpCard, pbx));
 }
 
+// telefonda jadval kataklari ustun nomi bilan ko'rsatiladi (.stack)
+new MutationObserver(() => {
+  for (const c of document.querySelectorAll('table.stack td:not([data-l])')) {
+    let i = 0; let p = c; while ((p = p.previousElementSibling)) i += p.colSpan;
+    const head = c.closest('table').querySelector('thead tr');
+    c.dataset.l = head && head.cells[i] ? head.cells[i].textContent : '';
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 boot();
 
 </script>
@@ -1496,11 +1598,12 @@ boot();
   const box = document.createElement('div');
   box.className = 'demo-panel';
   document.body.appendChild(box);
-  let open = true;
+  let open = !window.matchMedia('(max-width: 860px)').matches;
   async function quick(phone) {
     BCRM_DEMO.login(phone);
     S.me = await api('GET', '/api/me'); S.view = null; S.knownCalls = null; S.live = [];
     afterLogin();
+    if (window.matchMedia('(max-width: 860px)').matches) { open = false; draw(); }
   }
   async function ring(existing) {
     try {
@@ -1508,6 +1611,7 @@ boot();
       else if (S.me.user.role !== 'operator') {
         if (S.me.can_switch) await switchTo(3); else await quick('+998900000003');
       }
+      if (window.matchMedia('(max-width: 860px)').matches) { open = false; draw(); }
       if (S.view !== 'calls') go('calls');
       const r = BCRM_DEMO.call(existing);
       toast(existing ? 'Jasur aka qo‘ng‘iroq qilyapti… (2–3 soniyada chiqadi)' : `Yangi raqamdan qo‘ng‘iroq: ${r.contact.phone}`);
@@ -1527,7 +1631,7 @@ boot();
         h('button', { class: 'btn primary sm block', onclick: () => ring(true) }, '📞 Jasur aka qo‘ng‘iroq qiladi'),
         h('button', { class: 'btn dark sm block', style: 'margin-top:6px', onclick: () => ring(false) }, '📞 Yangi mijoz qo‘ng‘iroq qiladi'),
         h('button', { class: 'link small', style: 'margin-top:8px', onclick: async () => { BCRM_DEMO.reset(); S.me = null; stopPolling(); renderAuth('login'); toast('Demo boshidan boshlandi'); } }, '↺ Demo ma’lumotlarni tiklash'))
-      : h('button', { class: 'btn dark sm', onclick: () => { open = true; draw(); } }, 'DEMO ▸'));
+      : h('button', { class: 'btn dark sm', onclick: () => { open = true; draw(); } }, '🧪 DEMO'));
   }
   draw();
 })();
