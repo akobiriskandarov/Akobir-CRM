@@ -100,7 +100,7 @@ label.field > span { display: block; font-size: 12px; color: var(--muted); margi
 .topbar .brand .logo { width: 30px; height: 30px; background: #232b42; }
 .biz-chip { padding: 4px 10px; border-radius: 99px; background: #232b42; color: #cfd5e6; font-size: 12px; font-weight: 600; }
 .nav { display: flex; gap: 2px; height: 100%; }
-.nav button { position: relative; background: none; border: 0; color: #aeb6ca; padding: 0 13px; cursor: pointer; font-weight: 600; height: 100%; border-bottom: 3px solid transparent; }
+.nav button { position: relative; white-space: nowrap; background: none; border: 0; color: #aeb6ca; padding: 0 13px; cursor: pointer; font-weight: 600; height: 100%; border-bottom: 3px solid transparent; }
 .nav button:hover { color: #fff; }
 .nav button.on { color: #fff; border-bottom-color: var(--accent); }
 .nav .badge { position: absolute; top: 9px; right: 0; background: var(--accent); color: #fff; font-size: 11px; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 5px; }
@@ -291,8 +291,8 @@ ol.steps li + li { margin-top: 4px; }
   .tbl th, .tbl td { padding: 9px 10px; }
   table.stack thead { display: none; }
   table.stack tr { display: grid; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  table.stack td { display: flow-root; border: 0; padding: 3px 0 3px 7.5em; text-align: left; }
-  table.stack td::before { content: attr(data-l); float: left; width: 7em; margin-left: -7.5em; color: var(--muted); font-size: 12px; font-weight: 600; }
+  table.stack td { display: flow-root; border: 0; padding: 3px 0 3px 118px; text-align: left; }
+  table.stack td::before { content: attr(data-l); float: left; width: 110px; margin-left: -118px; color: var(--muted); font-size: 12px; font-weight: 600; }
   table.stack td:empty { display: none; }
   table.stack td.num { white-space: normal; }
   table.stack td.num { text-align: left; }

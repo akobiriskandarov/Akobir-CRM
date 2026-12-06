@@ -144,7 +144,7 @@ const S = {
 const NAV = {
   operator: [['calls', '📞 Qo‘ng‘iroqlar'], ['active', 'Faol buyurtmalar'], ['history', 'Buyurtmalar tarixi'], ['contacts', 'Mijozlar bazasi'], ['settings', '⚙️ Profil']],
   founder: [['active', 'Faol buyurtmalar'], ['history', 'Buyurtmalar tarixi'], ['contacts', 'Mijozlar bazasi'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar']],
-  admin: [['admin', 'Bizneslar va hisoblar'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar va integratsiyalar']],
+  admin: [['admin', 'Bizneslar'], ['contacts', 'Mijozlar bazasi'], ['report', 'Oylik hisob'], ['menu', 'Menyu va tannarx'], ['settings', '⚙️ Sozlamalar']],
 };
 // telefondagi pastki menyu uchun belgi va qisqa nom
 const SHORT = { calls: ['📞', 'Qo‘ng‘iroq'], active: ['🛵', 'Faol'], history: ['🗂', 'Tarix'], contacts: ['👥', 'Mijozlar'], report: ['📊', 'Hisob'], menu: ['🍣', 'Menyu'], admin: ['🏢', 'Bizneslar'], settings: ['⚙️', 'Sozlama'] };
