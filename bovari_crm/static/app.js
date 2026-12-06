@@ -537,9 +537,19 @@ function renderShell() {
   nav.prepend(h('span', { class: 'n-glass' + (prev !== idx ? ' moving' : '') }));
   main.dataset.dir = idx > prev ? 'fwd' : idx < prev ? 'back' : 'none';
   fill('#app', top, imp, main);
-  requestAnimationFrame(() => requestAnimationFrame(() => nav.style.setProperty('--i', idx)));
+  // kompyuterda tugmalar kengligi turlicha: pufakcha joyi va kengligi o'lchab qo'yiladi
+  const btns = [...nav.querySelectorAll('button')];
+  const place = (i) => { const b = btns[i]; if (b) { nav.style.setProperty('--gx', b.offsetLeft + 'px'); nav.style.setProperty('--gw', b.offsetWidth + 'px'); } };
+  place(prev);
+  requestAnimationFrame(() => requestAnimationFrame(() => { nav.style.setProperty('--i', idx); place(idx); }));
   renderView();
 }
+
+// oyna o'lchami o'zgarsa, kompyuterdagi shisha pufakcha faol tugma ostida qolsin
+window.addEventListener('resize', () => {
+  const nav = document.querySelector('.topbar .nav'); const b = nav && nav.querySelector('button.on');
+  if (b) { nav.style.setProperty('--gx', b.offsetLeft + 'px'); nav.style.setProperty('--gw', b.offsetWidth + 'px'); }
+});
 
 function accountMenu() {
   const me = S.me;
