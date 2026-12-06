@@ -5,3 +5,15 @@ services:
     volumes:
       - ./data:/app/data
     restart: unless-stopped
+
+  bovari-crm:
+    build:
+      context: .
+      dockerfile: Dockerfile.crm
+    environment:
+      - CRM_DB_PATH=/data/bovari_crm.db
+    volumes:
+      - ./data:/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

@@ -1,4 +1,12 @@
-# Bovari Agency — AI agentlar jamoasi (Telegram bot)
+# Bovari Agency
+
+Repoda ikki loyiha bor:
+
+- **BovariCRM** — delivery bizneslar uchun qo‘ng‘iroqdan buyurtmagacha CRM (Hikari Sushi). Batafsil: [BOVARI_CRM.md](BOVARI_CRM.md).
+  Ishga tushirish: `pip install -r requirements-crm.txt && python -m bovari_crm` → http://localhost:8000
+- **AI agentlar jamoasi** — Telegram bot (pastda).
+
+# AI agentlar jamoasi (Telegram bot)
 
 Bovari Agency marketing jamoasi uchun 7 ta AI agent, bitta **«Bovari Agency»** Telegram botida.
 Agentlar Claude (Anthropic) modeli asosida ishlaydi va agentlik konteksti, metodologiyasi
@@ -79,4 +87,4 @@ bovari_bot/
 tests/           — pytest testlari (API ga murojaat qilmaydi)
 ```
 
-Testlar: `pip install pytest && python -m pytest -q`
+Testlar: `pip install pytest -r requirements.txt -r requirements-crm.txt httpx && python -m pytest -q`

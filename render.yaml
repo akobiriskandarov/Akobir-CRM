@@ -1,0 +1,18 @@
+# Render.com Blueprint — BovariCRM (telefondan ham o'rnatish mumkin: Dashboard → New → Blueprint)
+services:
+  - type: web
+    name: bovari-crm
+    runtime: docker
+    dockerfilePath: ./Dockerfile.crm
+    plan: starter          # disk (ma'lumotlar saqlanishi) uchun pullik reja kerak
+    region: frankfurt
+    healthCheckPath: /healthz
+    envVars:
+      - key: CRM_DB_PATH
+        value: /data/bovari_crm.db
+      - key: CRM_SECURE_COOKIES
+        value: "true"
+    disk:
+      name: crm-data
+      mountPath: /data
+      sizeGB: 1
