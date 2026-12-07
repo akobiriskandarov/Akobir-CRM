@@ -184,7 +184,9 @@ const RU = {
   'Demo’da ro‘yxatdan o‘tish yopiq — tayyor hisoblar bilan kiring.': 'В демо регистрация закрыта — войдите через готовые аккаунты.',
   // demo panel
   'DEMO rejim': 'Демо-режим', 'Server va Twilio yo‘q: hammasi shu brauzerda. Narxlar shartli.': 'Без сервера и Twilio: всё работает в этом браузере. Цены условные.',
-  'Tez kirish (parol: demo)': 'Быстрый вход (пароль: demo)', 'Twilio o‘rniga': 'Вместо Twilio',
+  'Tez kirish (parol: demo)': 'Быстрый вход (пароль: demo)',
+  'Ko‘rinish': 'Вид', '🖥 Kompyuter versiyasi': '🖥 Версия для компьютера', '📱 Telefon versiyasi': '📱 Мобильная версия',
+  'Telefonni yotqizsangiz, yirikroq ko‘rinadi.': 'Если повернуть телефон горизонтально, будет крупнее.', 'Twilio o‘rniga': 'Вместо Twilio',
   '📞 Jasur aka qo‘ng‘iroq qiladi': '📞 Звонит Жасур ака', '📞 Yangi mijoz qo‘ng‘iroq qiladi': '📞 Звонит новый клиент',
   '↺ Demo ma’lumotlarni tiklash': '↺ Сбросить демо-данные', 'Demo boshidan boshlandi': 'Демо начато заново',
   'Jasur aka qo‘ng‘iroq qilyapti… (2–3 soniyada chiqadi)': 'Звонит Жасур ака… (появится через 2–3 секунды)',
@@ -404,7 +406,7 @@ const NAV = {
 const NAV_RU = { history: 'История', contacts: 'Клиенты' };
 // telefondagi pastki menyu uchun belgi va qisqa nom
 const SHORT = { calls: ['📞', 'Qo‘ng‘iroq'], active: ['🛵', 'Faol'], history: ['🗂', 'Tarix'], contacts: ['👥', 'Mijozlar'], report: ['📊', 'Hisob'], menu: ['🍣', 'Menyu'], admin: ['🏢', 'Bizneslar'], settings: ['⚙️', 'Sozlama'] };
-const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+const isMobile = () => !document.documentElement.classList.contains('desk') && window.matchMedia('(max-width: 860px)').matches;
 const role = () => S.me.user.role;
 const bizQ = () => (role() === 'admin' && S.bizId ? `business_id=${S.bizId}` : '');
 const withBiz = (url) => { const q = bizQ(); return q ? url + (url.includes('?') ? '&' : '?') + q : url; };

@@ -239,76 +239,76 @@ ol.steps li + li { margin-top: 4px; }
 .nav .n-ico, .nav .n-short { display: none; }
 .cart-fab { display: none; }
 @media (max-width: 860px) {
-  body { font-size: 15px; }
-  .input, select.input, textarea.input { font-size: 16px; }
-  .topbar { height: 52px; padding: 0 12px; gap: 10px; }
-  .topbar .brand { font-size: 16px; }
-  .biz-chip { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .acct-btn { padding: 4px; }
-  .acct-btn .acct-name { display: none; }
-  .dropdown { position: fixed; right: 8px; left: 8px; top: 58px; width: auto; }
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  html:not(.desk) body { font-size: 15px; }
+  html:not(.desk) .input, html:not(.desk) select.input, html:not(.desk) textarea.input { font-size: 16px; }
+  html:not(.desk) .topbar { height: 52px; padding: 0 12px; gap: 10px; }
+  html:not(.desk) .topbar .brand { font-size: 16px; }
+  html:not(.desk) .biz-chip { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:not(.desk) .acct-btn { padding: 4px; }
+  html:not(.desk) .acct-btn .acct-name { display: none; }
+  html:not(.desk) .dropdown { position: fixed; right: 8px; left: 8px; top: 58px; width: auto; }
+  html:not(.desk) .nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
     background: var(--dark); z-index: 40; gap: 0; border-top: 1px solid #232b42; }
-  .nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 2px;
+  html:not(.desk) .nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 2px;
     border-bottom: 0; border-top: 3px solid transparent; font-size: 11px; min-width: 0; }
-  .nav button.on { border-bottom: 0; border-top-color: var(--accent); }
-  .nav .n-long { display: none; }
-  .nav .n-ico { display: block; font-size: 19px; line-height: 1; }
-  .nav .n-short { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .nav .badge { top: 4px; right: calc(50% - 22px); }
-  html[lang=ru] .nav .n-short { font-size: 10px; letter-spacing: -.15px; }
-  .imp-bar { flex-wrap: wrap; padding: 8px 12px; gap: 6px; font-size: 13px; }
-  .imp-bar .spacer { display: none; }
-  .main { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
-  .page-head { flex-wrap: wrap; gap: 8px; }
-  .page-head .spacer { flex-basis: 100%; height: 0; }
-  .row { flex-wrap: wrap; }
-  .filters { flex-wrap: wrap; }
-  .filters .input { width: 100% !important; }
-  .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
-  .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-  .kpi { padding: 12px; }
-  .kpi .vl { font-size: 18px; }
-  .kpi.hero { grid-column: 1 / -1; }
-  .kpi.hero .vl { font-size: 26px; }
-  .minis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .card { overflow-x: auto; }
-  .card-head { flex-wrap: wrap; }
-  .ws { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .ws-col { position: static; max-height: none; }
-  #live-list { max-height: 260px !important; }
-  .contact-grid { grid-template-columns: minmax(0, 1fr) 96px; }
-  .contact-grid > :last-child { grid-column: 1 / -1; }
-  .greet { font-size: 19px; }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .tile { min-height: 78px; padding: 10px; }
-  .qty button { width: 40px; height: 40px; }
-  .btn { min-height: 42px; }
-  .btn.sm { min-height: 36px; }
-  .cart-fab.show { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 35;
+  html:not(.desk) .nav button.on { border-bottom: 0; border-top-color: var(--accent); }
+  html:not(.desk) .nav .n-long { display: none; }
+  html:not(.desk) .nav .n-ico { display: block; font-size: 19px; line-height: 1; }
+  html:not(.desk) .nav .n-short { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  html:not(.desk) .nav .badge { top: 4px; right: calc(50% - 22px); }
+  html[lang=ru]:not(.desk) .nav .n-short { font-size: 10px; letter-spacing: -.15px; }
+  html:not(.desk) .imp-bar { flex-wrap: wrap; padding: 8px 12px; gap: 6px; font-size: 13px; }
+  html:not(.desk) .imp-bar .spacer { display: none; }
+  html:not(.desk) .main { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
+  html:not(.desk) .page-head { flex-wrap: wrap; gap: 8px; }
+  html:not(.desk) .page-head .spacer { flex-basis: 100%; height: 0; }
+  html:not(.desk) .row { flex-wrap: wrap; }
+  html:not(.desk) .filters { flex-wrap: wrap; }
+  html:not(.desk) .filters .input { width: 100% !important; }
+  html:not(.desk) .grid2, html:not(.desk) .grid3 { grid-template-columns: minmax(0, 1fr); }
+  html:not(.desk) .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  html:not(.desk) .kpi { padding: 12px; }
+  html:not(.desk) .kpi .vl { font-size: 18px; }
+  html:not(.desk) .kpi.hero { grid-column: 1 / -1; }
+  html:not(.desk) .kpi.hero .vl { font-size: 26px; }
+  html:not(.desk) .minis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html:not(.desk) .card { overflow-x: auto; }
+  html:not(.desk) .card-head { flex-wrap: wrap; }
+  html:not(.desk) .ws { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html:not(.desk) .ws-col { position: static; max-height: none; }
+  html:not(.desk) #live-list { max-height: 260px !important; }
+  html:not(.desk) .contact-grid { grid-template-columns: minmax(0, 1fr) 96px; }
+  html:not(.desk) .contact-grid > :last-child { grid-column: 1 / -1; }
+  html:not(.desk) .greet { font-size: 19px; }
+  html:not(.desk) .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html:not(.desk) .tile { min-height: 78px; padding: 10px; }
+  html:not(.desk) .qty button { width: 40px; height: 40px; }
+  html:not(.desk) .btn { min-height: 42px; }
+  html:not(.desk) .btn.sm { min-height: 36px; }
+  html:not(.desk) .cart-fab.show { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 35;
     align-items: center; justify-content: space-between; gap: 8px; border: 0; border-radius: 12px; padding: 12px 14px;
     background: var(--accent); color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(255, 106, 61, .45); cursor: pointer; }
-  .cart-fab span:last-child { font-size: 12px; opacity: .9; }
-  .orders-grid { grid-template-columns: minmax(0, 1fr); }
-  .modal { width: calc(100vw - 24px); max-height: 90vh; overflow: auto; }
-  .drawer { width: 100%; }
-  .auth-wrap { padding: 16px; }
-  .auth-card { width: 100%; padding: 22px; }
-  #toasts { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .toast { max-width: none; }
-  .tbl th, .tbl td { padding: 9px 10px; }
-  table.stack thead { display: none; }
-  table.stack tr { display: grid; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  table.stack td { display: flow-root; border: 0; padding: 3px 0 3px 118px; text-align: left; }
-  table.stack td::before { content: attr(data-l); float: left; width: 110px; margin-left: -118px; color: var(--muted); font-size: 12px; font-weight: 600; }
-  table.stack td:empty { display: none; }
-  table.stack td.num { white-space: normal; }
-  table.stack td.num { text-align: left; }
-  .cart-fab.show.near { display: none; }
-  .last-order { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
-  .last-order > span:first-child { width: auto !important; grid-column: 1 / -1; }
-  .last-order > span:nth-child(2) { grid-column: 1 / -1; }
-  .toast { padding: 9px 12px; font-size: 14px; }
+  html:not(.desk) .cart-fab span:last-child { font-size: 12px; opacity: .9; }
+  html:not(.desk) .orders-grid { grid-template-columns: minmax(0, 1fr); }
+  html:not(.desk) .modal { width: calc(100vw - 24px); max-height: 90vh; overflow: auto; }
+  html:not(.desk) .drawer { width: 100%; }
+  html:not(.desk) .auth-wrap { padding: 16px; }
+  html:not(.desk) .auth-card { width: 100%; padding: 22px; }
+  html:not(.desk) #toasts { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  html:not(.desk) .toast { max-width: none; }
+  html:not(.desk) .tbl th, html:not(.desk) .tbl td { padding: 9px 10px; }
+  html:not(.desk) table.stack thead { display: none; }
+  html:not(.desk) table.stack tr { display: grid; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  html:not(.desk) table.stack td { display: flow-root; border: 0; padding: 3px 0 3px 118px; text-align: left; }
+  html:not(.desk) table.stack td::before { content: attr(data-l); float: left; width: 110px; margin-left: -118px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  html:not(.desk) table.stack td:empty { display: none; }
+  html:not(.desk) table.stack td.num { white-space: normal; }
+  html:not(.desk) table.stack td.num { text-align: left; }
+  html:not(.desk) .cart-fab.show.near { display: none; }
+  html:not(.desk) .last-order { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  html:not(.desk) .last-order > span:first-child { width: auto !important; grid-column: 1 / -1; }
+  html:not(.desk) .last-order > span:nth-child(2) { grid-column: 1 / -1; }
+  html:not(.desk) .toast { padding: 9px 12px; font-size: 14px; }
 }
 
 /* ---------- o'tish animatsiyalari va Liquid Glass (kompyuter va telefon) ---------- */
@@ -373,37 +373,37 @@ ol.steps li + li { margin-top: 4px; }
   .topbar::before { background: rgba(20, 26, 42, .86); }
 }
 @media (max-width: 860px) {
-  /* pastki menyu — suzib turuvchi shisha kapsula */
+  html:not(.desk) /* pastki menyu — suzib turuvchi shisha kapsula */
   .nav { left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); height: 62px; padding: 0 6px; border-radius: 26px;
     background: rgba(20, 26, 42, .58); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
     border: 1px solid rgba(255, 255, 255, .16);
     box-shadow: 0 10px 30px rgba(10, 14, 26, .35), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .05); }
-  .nav button { position: relative; z-index: 1; border-top: 0 !important; transition: color .3s, transform .35s var(--glass-spring); }
-  .nav button:active { transform: scale(.9); }
-  .nav button.on { color: #fff; }
-  .nav button.on .n-ico { transform: translateY(-1px) scale(1.12); }
-  .nav .n-ico { transition: transform .45s var(--glass-spring); }
-  .nav .n-glass { display: block; position: absolute; z-index: 0; top: 6px; bottom: 6px;
+  html:not(.desk) .nav button { position: relative; z-index: 1; border-top: 0 !important; transition: color .3s, transform .35s var(--glass-spring); }
+  html:not(.desk) .nav button:active { transform: scale(.9); }
+  html:not(.desk) .nav button.on { color: #fff; }
+  html:not(.desk) .nav button.on .n-ico { transform: translateY(-1px) scale(1.12); }
+  html:not(.desk) .nav .n-ico { transition: transform .45s var(--glass-spring); }
+  html:not(.desk) .nav .n-glass { display: block; position: absolute; z-index: 0; top: 6px; bottom: 6px;
     width: calc((100% - 12px) / var(--n)); left: calc(6px + var(--i) * (100% - 12px) / var(--n));
     border-radius: 20px; pointer-events: none;
     background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 1px rgba(255, 255, 255, .1), 0 4px 14px rgba(255, 106, 61, .28);
     border: 1px solid rgba(255, 255, 255, .22); transition: left .55s var(--glass-spring); }
-  .nav .n-glass::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 3px; border-radius: 3px; background: var(--accent);
+  html:not(.desk) .nav .n-glass::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 3px; border-radius: 3px; background: var(--accent);
     box-shadow: 0 0 10px var(--accent); }
-  .nav .n-glass.moving { animation: liquid .55s var(--glass-ease); }
+  html:not(.desk) .nav .n-glass.moving { animation: liquid .55s var(--glass-ease); }
   @keyframes liquid { 0% { transform: scale(1, 1); } 35% { transform: scale(1.28, .82); } 65% { transform: scale(.94, 1.06); } 100% { transform: scale(1, 1); } }
-  .main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
-  /* savat tugmasi — to'q sariq shisha, qo'shilganda «sakraydi» */
+  html:not(.desk) .main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  html:not(.desk) /* savat tugmasi — to'q sariq shisha, html:not(.desk) qo'shilganda «sakraydi» */
   .cart-fab.show { background: linear-gradient(180deg, rgba(255, 128, 84, .88), rgba(228, 85, 43, .86));
     -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, .35); border-radius: 22px; bottom: calc(80px + env(safe-area-inset-bottom));
     box-shadow: 0 10px 28px rgba(255, 106, 61, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
     animation: glass-rise .5s var(--glass-spring) both; }
-  .cart-fab.bump { animation: glass-rise .5s var(--glass-spring) both, bump .5s var(--glass-spring); }
+  html:not(.desk) .cart-fab.bump { animation: glass-rise .5s var(--glass-spring) both, bump .5s var(--glass-spring); }
   @keyframes glass-rise { from { opacity: 0; transform: translateY(24px) scale(.9); filter: blur(6px); } }
   @keyframes bump { 30% { transform: scale(1.06, .92); } 60% { transform: scale(.98, 1.04); } }
-  #toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  html:not(.desk) #toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -447,7 +447,7 @@ ol.steps li + li { margin-top: 4px; }
 [data-ui=dark] .toast { border: 1px solid #2a3350; }
 [data-ui=dark] input[type=month], [data-ui=dark] input[type=number] { color-scheme: dark; }
 @media (max-width: 860px) {
-  [data-ui=dark] .nav { background: rgba(14, 18, 28, .6); border-color: rgba(255, 255, 255, .12); }
+  [data-ui=dark]:not(.desk) .nav { background: rgba(14, 18, 28, .6); border-color: rgba(255, 255, 255, .12); }
 }
 [data-ui=dark] .topbar { background: transparent; }
 [data-ui=dark] .topbar::before { background: rgba(8, 11, 18, .7); }
@@ -495,11 +495,37 @@ ol.steps li + li { margin-top: 4px; }
 
 .demo-panel { position: fixed; left: 16px; bottom: 16px; z-index: 90; }
 .demo-in { width: 270px; background: var(--surface); color: var(--text); border: 2px solid var(--accent); border-radius: 12px; padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
-@media (max-width: 860px) { .demo-panel { left: 12px; bottom: calc(82px + env(safe-area-inset-bottom)); } .demo-in { width: calc(100vw - 24px); } .cart-fab.show { bottom: calc(134px + env(safe-area-inset-bottom)); }
-.demo-panel > .btn { background: rgba(20,26,42,.62); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgba(255,255,255,.2); border-radius: 18px; }
-.demo-in { background: var(--glass-light); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-radius: 20px; } }
+@media (max-width: 860px) { html:not(.desk) .demo-panel { left: 12px; bottom: calc(82px + env(safe-area-inset-bottom)); } html:not(.desk) .demo-in { width: calc(100vw - 24px); } html:not(.desk) .cart-fab.show { bottom: calc(134px + env(safe-area-inset-bottom)); }
+html:not(.desk) .demo-panel > .btn { background: rgba(20,26,42,.62); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgba(255,255,255,.2); border-radius: 18px; }
+html:not(.desk) .demo-in { background: var(--glass-light); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-radius: 20px; } }
 [data-ui=dark] .demo-in { --glass-light: rgba(24,30,44,.84); }
 .demo-lb { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 6px; }
+
+/* kompyuter versiyasi telefonda */
+@media (max-width: 1400px) {
+  html.desk .topbar { gap: 12px; padding: 0 14px; }
+  html.desk .nav button { padding: 0 9px; }
+  html.desk .acct-name { display: none; }
+}
+
+  html.desk .nav { position: relative; }
+  html.desk .nav button { z-index: 1; border-bottom-color: transparent !important; transition: color .3s, transform .35s var(--glass-spring); }
+  html.desk .nav button:active { transform: scale(.94); }
+  html.desk .nav .n-glass { display: block; position: absolute; z-index: 0; top: 10px; bottom: 10px; left: var(--gx, 0); width: var(--gw, 0);
+    border-radius: 12px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 1px rgba(255, 255, 255, .08), 0 4px 14px rgba(255, 106, 61, .25);
+    border: 1px solid rgba(255, 255, 255, .18); transition: left .55s var(--glass-spring), width .55s var(--glass-spring); }
+  html.desk .nav .n-glass::after { content: ''; position: absolute; left: 24%; right: 24%; bottom: -11px; height: 3px; border-radius: 3px; background: var(--accent);
+    box-shadow: 0 0 10px var(--accent); }
+  html.desk .nav .n-glass.moving { animation: liquid-x .55s var(--glass-ease); }
+  @keyframes liquid-x { 0% { transform: scale(1, 1); } 35% { transform: scale(1.12, .84); } 65% { transform: scale(.97, 1.06); } 100% { transform: scale(1, 1); } }
+  html.desk .card { transition: box-shadow .3s, transform .4s var(--glass-spring); }
+  html.desk .topbar::before { background: rgba(20, 26, 42, .86); }
+
+html.desk body { min-width: 0; overflow-x: hidden; }
+html.desk #app { width: 1400px; zoom: var(--dz, 1); }
+html.desk #toasts { zoom: max(var(--dz, 1), .6); }
 
 </style>
 </head>
@@ -982,7 +1008,9 @@ const RU = {
   'Demo’da ro‘yxatdan o‘tish yopiq — tayyor hisoblar bilan kiring.': 'В демо регистрация закрыта — войдите через готовые аккаунты.',
   // demo panel
   'DEMO rejim': 'Демо-режим', 'Server va Twilio yo‘q: hammasi shu brauzerda. Narxlar shartli.': 'Без сервера и Twilio: всё работает в этом браузере. Цены условные.',
-  'Tez kirish (parol: demo)': 'Быстрый вход (пароль: demo)', 'Twilio o‘rniga': 'Вместо Twilio',
+  'Tez kirish (parol: demo)': 'Быстрый вход (пароль: demo)',
+  'Ko‘rinish': 'Вид', '🖥 Kompyuter versiyasi': '🖥 Версия для компьютера', '📱 Telefon versiyasi': '📱 Мобильная версия',
+  'Telefonni yotqizsangiz, yirikroq ko‘rinadi.': 'Если повернуть телефон горизонтально, будет крупнее.', 'Twilio o‘rniga': 'Вместо Twilio',
   '📞 Jasur aka qo‘ng‘iroq qiladi': '📞 Звонит Жасур ака', '📞 Yangi mijoz qo‘ng‘iroq qiladi': '📞 Звонит новый клиент',
   '↺ Demo ma’lumotlarni tiklash': '↺ Сбросить демо-данные', 'Demo boshidan boshlandi': 'Демо начато заново',
   'Jasur aka qo‘ng‘iroq qilyapti… (2–3 soniyada chiqadi)': 'Звонит Жасур ака… (появится через 2–3 секунды)',
@@ -1202,7 +1230,7 @@ const NAV = {
 const NAV_RU = { history: 'История', contacts: 'Клиенты' };
 // telefondagi pastki menyu uchun belgi va qisqa nom
 const SHORT = { calls: ['📞', 'Qo‘ng‘iroq'], active: ['🛵', 'Faol'], history: ['🗂', 'Tarix'], contacts: ['👥', 'Mijozlar'], report: ['📊', 'Hisob'], menu: ['🍣', 'Menyu'], admin: ['🏢', 'Bizneslar'], settings: ['⚙️', 'Sozlama'] };
-const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+const isMobile = () => !document.documentElement.classList.contains('desk') && window.matchMedia('(max-width: 860px)').matches;
 const role = () => S.me.user.role;
 const bizQ = () => (role() === 'admin' && S.bizId ? `business_id=${S.bizId}` : '');
 const withBiz = (url) => { const q = bizQ(); return q ? url + (url.includes('?') ? '&' : '?') + q : url; };
@@ -2095,12 +2123,26 @@ boot();
   const box = document.createElement('div');
   box.className = 'demo-panel';
   document.body.appendChild(box);
-  let open = !window.matchMedia('(max-width: 860px)').matches;
+  // telefonda ham kompyuter versiyasini ko'rish: sahifa 1400px kenglikda chiziladi va ekranga sig'diriladi
+  const DESK_KEY = 'bcrm_desk';
+  const isDesk = () => document.documentElement.classList.contains('desk');
+  // haqiqiy ekran kengligini 1400px sahifa ta'sirisiz o'lchash uchun klass bir zumga olib turiladi
+  const fit = () => { const el = document.documentElement; const on = el.classList.contains('desk');
+    if (on) el.classList.remove('desk'); const w = el.clientWidth || innerWidth; if (on) el.classList.add('desk');
+    el.style.setProperty('--dz', Math.min(1, w / 1400).toFixed(4)); };
+  function setDesk(on, quiet) {
+    document.documentElement.classList.toggle('desk', on); fit(); requestAnimationFrame(fit);
+    try { localStorage.setItem(DESK_KEY, on ? '1' : ''); } catch (e) { /* */ }
+    if (!quiet) { S.navIdx = undefined; if (S.me) renderShell(); else renderAuth(); window.scrollTo(0, 0); }
+    draw();
+  }
+  window.addEventListener('resize', fit);
+  let open = !isMobile();
   async function quick(phone) {
     BCRM_DEMO.login(phone);
     S.me = await api('GET', '/api/me'); S.view = null; S.knownCalls = null; S.live = [];
     afterLogin();
-    if (window.matchMedia('(max-width: 860px)').matches) { open = false; draw(); }
+    if (isMobile()) { open = false; draw(); }
   }
   async function ring(existing) {
     try {
@@ -2108,7 +2150,7 @@ boot();
       else if (S.me.user.role !== 'operator') {
         if (S.me.can_switch) await switchTo(3); else await quick('+998900000003');
       }
-      if (window.matchMedia('(max-width: 860px)').matches) { open = false; draw(); }
+      if (isMobile()) { open = false; draw(); }
       if (S.view !== 'calls') go('calls');
       const r = BCRM_DEMO.call(existing);
       toast(existing ? 'Jasur aka qo‘ng‘iroq qilyapti… (2–3 soniyada chiqadi)' : `Yangi raqamdan qo‘ng‘iroq: ${r.contact.phone}`);
@@ -2124,6 +2166,9 @@ boot();
           h('button', { class: 'btn sm', onclick: () => quick('+998900000001') }, 'Akobir'),
           h('button', { class: 'btn sm', onclick: () => quick('+998900000002') }, 'Asoschi'),
           h('button', { class: 'btn sm', onclick: () => quick('+998900000003') }, 'Operator')),
+        (isMobile() || isDesk()) && h('div', { class: 'demo-lb' }, 'Ko‘rinish'),
+        (isMobile() || isDesk()) && h('button', { class: 'btn sm block', onclick: () => setDesk(!isDesk()) }, isDesk() ? '📱 Telefon versiyasi' : '🖥 Kompyuter versiyasi'),
+        isDesk() && h('div', { class: 'small muted', style: 'margin-top:4px' }, 'Telefonni yotqizsangiz, yirikroq ko‘rinadi.'),
         h('div', { class: 'demo-lb' }, 'Twilio o‘rniga'),
         h('button', { class: 'btn primary sm block', onclick: () => ring(true) }, '📞 Jasur aka qo‘ng‘iroq qiladi'),
         h('button', { class: 'btn dark sm block', style: 'margin-top:6px', onclick: () => ring(false) }, '📞 Yangi mijoz qo‘ng‘iroq qiladi'),
@@ -2131,6 +2176,7 @@ boot();
       : h('button', { class: 'btn dark sm', onclick: () => { open = true; draw(); } }, '🧪 DEMO'));
   }
   draw();
+  try { if (localStorage.getItem(DESK_KEY) === '1') { setDesk(true, true); open = false; draw(); } } catch (e) { /* */ }
   window.addEventListener('bcrm-lang', draw);
 })();
 
