@@ -185,6 +185,7 @@ const RU = {
   // demo panel
   'DEMO rejim': 'Демо-режим', 'Server va Twilio yo‘q: hammasi shu brauzerda. Narxlar shartli.': 'Без сервера и Twilio: всё работает в этом браузере. Цены условные.',
   'Tez kirish (parol: demo)': 'Быстрый вход (пароль: demo)',
+  'Demo: Akobir hisobi sizning loginingiz va parolingiz bilan ochiladi. Demo ma’lumotlar saqlanib qoladi.': 'Демо: аккаунт Акобира откроется с вашим логином и паролем. Демо-данные сохранятся.',
   'Ko‘rinish': 'Вид', '🖥 Kompyuter versiyasi': '🖥 Версия для компьютера', '📱 Telefon versiyasi': '📱 Мобильная версия',
   'Telefonni yotqizsangiz, yirikroq ko‘rinadi.': 'Если повернуть телефон горизонтально, будет крупнее.', 'Twilio o‘rniga': 'Вместо Twilio',
   '📞 Jasur aka qo‘ng‘iroq qiladi': '📞 Звонит Жасур ака', '📞 Yangi mijoz qo‘ng‘iroq qiladi': '📞 Звонит новый клиент',
@@ -220,6 +221,7 @@ const RU_PAT = [
   [/^(\d+) ta mahsulot menyuda yo‘q — qo‘shilmadi$/, (m) => `Товаров нет в меню: ${m[1]} — не добавлены`],
   [/^(\d+) ta mahsulot menyudan o‘chirilgan — tahrirda ko‘rinmaydi$/, (m) => `Удалено из меню товаров: ${m[1]} — в редактировании не показаны`],
   [/^«(.+)» o‘chirilsinmi\? Tarixdagi buyurtmalar o‘zgarmaydi\.$/, (m) => `Удалить «${m[1]}»? Заказы в истории не изменятся.`],
+  [/^DEMO: haqiqiy CRM‘da kod (SMS orqali telefoningizga|emailingizga) keladi \((.+)\)\. Demo‘da kod: (\d+)$/, (m) => `ДЕМО: в реальной CRM код придёт ${m[1].startsWith('SMS') ? 'по SMS на телефон' : 'на email'} (${m[2]}). Код в демо: ${m[3]}`],
   [/^Xatolik \((\d+)\)$/, (m) => `Ошибка (${m[1]})`],
   [/^Demo xatosi: (.+)$/, (m) => `Ошибка демо: ${m[1]}`],
   [/^Yangi raqamdan qo‘ng‘iroq: (.+)$/, (m) => `Звонок с нового номера: ${m[1]}`],
@@ -445,7 +447,7 @@ async function renderAuth(mode) {
         h('button', { class: 'btn primary block big' }, 'Kirish')),
       h('div', { class: 'row' }, h('button', { class: 'link', onclick: () => renderReset() }, 'Parolni unutdingizmi?'),
         h('div', { class: 'spacer' }),
-        !status.has_admin && h('button', { class: 'link', onclick: () => renderAuth('register') }, 'Ro‘yxatdan o‘tish')));
+        (!status.has_admin || status.can_register) && h('button', { class: 'link', onclick: () => renderAuth('register') }, 'Ro‘yxatdan o‘tish')));
     login.focus();
     return;
   }
@@ -465,7 +467,9 @@ async function renderAuth(mode) {
     try { await api('POST', '/api/auth/register', { method, login: login.value, password: pw.input.value, full_name: name.value }); S.me = await api('GET', '/api/me'); afterLogin(); } catch (x) { err.textContent = x.message; }
   };
   fill(card, head, h('h2', null, 'Ro‘yxatdan o‘tish'),
-    h('div', { class: 'notice' }, 'Bu birinchi va asosiy — Akobir hisobi. Operator va asoschi hisoblarini keyin CRM ichida o‘zingiz yaratasiz.'),
+    h('div', { class: 'notice' }, status.can_register && status.has_admin
+      ? 'Demo: Akobir hisobi sizning loginingiz va parolingiz bilan ochiladi. Demo ma’lumotlar saqlanib qoladi.'
+      : 'Bu birinchi va asosiy — Akobir hisobi. Operator va asoschi hisoblarini keyin CRM ichida o‘zingiz yaratasiz.'),
     h('form', { class: 'stack', onsubmit: submit }, seg,
       h('label', { class: 'field' }, loginLabel, login), field('Ism-familiya', name),
       field('Parol (uzunlik va belgi talabi yo‘q)', pw), err,

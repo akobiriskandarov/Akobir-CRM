@@ -475,6 +475,12 @@ ol.steps li + li { margin-top: 4px; }
 .lang-btn:active { transform: scale(.94); }
 .topbar .lang-btn { margin-right: 8px; }
 .auth-tools { position: fixed; top: 14px; right: 14px; z-index: 5; display: flex; gap: 8px; align-items: center; }
+.auth-tools .lang-btn, .auth-tools .theme-btn { background: rgba(20, 26, 42, .62); }
+@media (max-width: 860px) {
+  /* telefonda tugmalar kartani yopmasin: karta ulardan pastda boshlanadi */
+  .auth-wrap { padding-top: 68px; padding-bottom: 90px; place-items: start center; }
+  .auth-tools { position: absolute; top: 14px; right: 16px; }
+}
 @media all {
   .theme-btn, .lang-btn { background: rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .topbar .lang-btn { margin-right: 6px; }

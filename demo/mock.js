@@ -121,8 +121,19 @@
   const R = [];
   const on = (m, re, fn) => R.push([m, new RegExp('^' + re + '$'), fn]);
 
-  on('GET', '/api/auth/status', () => ({ has_admin: D.users.some((u) => u.role === 'admin') }));
-  on('POST', '/api/auth/register', () => err(403, 'Demo’da ro‘yxatdan o‘tish yopiq — tayyor hisoblar bilan kiring.'));
+  on('GET', '/api/auth/status', () => ({ has_admin: D.users.some((u) => u.role === 'admin'), can_register: true }));
+  // Demo: ro'yxatdan o'tish Akobir hisobini sizning login va parolingiz bilan qayta yozadi (demo ma'lumotlar qoladi)
+  on('POST', '/api/auth/register', (b) => {
+    const [l, m] = detectLogin(b.login);
+    if (b.method === 'phone' && m !== 'phone') err(400, 'Telefon raqam kiriting');
+    if (b.method === 'gmail' && m !== 'gmail') err(400, 'Gmail manzil kiriting (…@gmail.com)');
+    if (b.method === 'icloud' && m !== 'icloud') err(400, 'iCloud manzil kiriting (…@icloud.com)');
+    if (!b.password) err(400, 'Parolni kiriting');
+    const admin = D.users.find((u) => u.role === 'admin');
+    if (D.users.some((u) => u.login === l && u !== admin)) err(400, 'Bu login band');
+    Object.assign(admin, { login: l, login_method: m, password: b.password, full_name: (b.full_name || '').trim() || 'Akobir', active: 1 });
+    D.session = { userId: admin.id, actingId: null }; save(); return { ok: true };
+  });
   on('POST', '/api/auth/login', (b) => {
     let l; try { [l] = detectLogin(b.login); } catch (e) { err(401, 'Login yoki parol noto‘g‘ri'); }
     const u = D.users.find((x) => x.login === l); if (!u || u.password !== b.password) err(401, 'Login yoki parol noto‘g‘ri');
@@ -281,6 +292,10 @@
       return registerCall(from, to);
     },
     reset() { try { localStorage.removeItem(KEY); } catch (e) { /* */ } D = seed(); save(); },
-    login(phone) { D.session = { userId: D.users.find((u) => u.login === phone).id, actingId: null }; save(); },
+    login(phone) {
+      const role = { '+998900000001': 'admin', '+998900000002': 'founder', '+998900000003': 'operator' }[phone];
+      const u = D.users.find((x) => x.login === phone) || D.users.find((x) => x.role === role);
+      D.session = { userId: u.id, actingId: null }; save();
+    },
   };
 })();
