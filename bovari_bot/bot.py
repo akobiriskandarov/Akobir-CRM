@@ -1,4 +1,4 @@
-"""Bovari Agency Telegram boti: 7 ta AI agent bitta botda."""
+"""Bovari Agency Telegram boti: 7 ta AI agent bitta botda, bir nechta loyiha (biznes) uchun."""
 
 from __future__ import annotations
 
@@ -34,13 +34,16 @@ from telegram.ext import (
 from .agents import AGENTS, DEFAULT_AGENT_KEY, SYNTHESIS_INSTRUCTION, Agent
 from .config import Settings
 from .formatting import md_to_tg_html, split_markdown
+from .integrations import AgentTools, InstagramClient, IntegrationError, publish_draft
 from .llm import ClaudeClient, LLMError, Reply
-from .storage import Storage
+from .projects import PROJECTS, Project, conversation_key
+from .storage import LEAD_STATUSES, Storage
 
 log = logging.getLogger(__name__)
 
 TEAM_BUTTON = "👥 Jamoa (bir nechta agent)"
 NEW_CHAT_BUTTON = "🔄 Yangi suhbat"
+PROJECT_BUTTON = "🗂 Loyiha"
 TEXT_FILE_EXT = (".txt", ".csv", ".tsv", ".md", ".json", ".srt", ".vtt")
 MAX_TEXT_FILE_CHARS = 300_000
 MAX_STORED_FILE_CHARS = 30_000
@@ -58,6 +61,7 @@ class BovariBot:
         self.storage = Storage(settings.db_path)
         self.llm = ClaudeClient(settings)
         self._user_locks: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
+        self.app: Application | None = None
 
     # ================================================================ utils
     def _allowed(self, user_id: int) -> bool:
@@ -67,11 +71,85 @@ class BovariBot:
         key = self.storage.get_agent(user_id) or DEFAULT_AGENT_KEY
         return AGENTS.get(key, AGENTS[DEFAULT_AGENT_KEY])
 
+    def _current_project(self, user_id: int) -> Project:
+        key = self.storage.get_project(user_id) or self.settings.default_project
+        return PROJECTS.get(key, PROJECTS[self.settings.default_project])
+
+    def _is_approver(self, user_id: int) -> bool:
+        """Postni chop etishni kim tasdiqlay oladi: adminlar (bo'lmasa — ruxsatli jamoa)."""
+        if self.settings.admin_user_ids:
+            return user_id in self.settings.admin_user_ids
+        return self._allowed(user_id)
+
+    def _instagram(self, project: Project) -> InstagramClient | None:
+        integ = self.settings.integrations_for(project.key)
+        if not integ.instagram:
+            return None
+        return InstagramClient(self.settings.ig_graph_url, integ.ig_user_id, integ.ig_access_token)
+
+    def _tools(self, project: Project, bot: Any, user_id: int) -> AgentTools:
+        return AgentTools(
+            project=project,
+            integrations=self.settings.integrations_for(project.key),
+            storage=self.storage,
+            bot=bot,
+            user_id=user_id,
+            instagram=self._instagram(project),
+        )
+
+    @staticmethod
+    def _projects_inline(current: str) -> InlineKeyboardMarkup:
+        rows = [
+            [InlineKeyboardButton(("✅ " if p.key == current else "") + p.label, callback_data=f"project:{p.key}")]
+            for p in PROJECTS.values()
+        ]
+        return InlineKeyboardMarkup(rows)
+
+    @staticmethod
+    def _draft_text(draft: dict[str, Any], project: Project) -> str:
+        where = "Telegram kanal" if draft["platform"] == "telegram" else "Instagram"
+        head = f"📝 **Qoralama #{draft['id']}** · {project.title} · {where}"
+        img = f"\nRasm: {draft['image_url']}" if draft["image_url"] else ""
+        return f"{head}{img}\n\n{draft['text']}"
+
+    @staticmethod
+    def _draft_buttons(draft_id: int) -> InlineKeyboardMarkup:
+        return InlineKeyboardMarkup([[
+            InlineKeyboardButton("✅ Chop etish", callback_data=f"draft:ok:{draft_id}"),
+            InlineKeyboardButton("❌ Bekor qilish", callback_data=f"draft:no:{draft_id}"),
+        ]])
+
+    async def _show_draft(self, message: Message, draft: dict[str, Any]) -> None:
+        project = PROJECTS.get(draft["project_key"], PROJECTS[self.settings.default_project])
+        text = self._draft_text(draft, project)
+        if len(text) > 4000:
+            text = text[:3990] + "…"
+        try:
+            await message.reply_text(md_to_tg_html(text), parse_mode=ParseMode.HTML,
+                                     reply_markup=self._draft_buttons(draft["id"]),
+                                     disable_web_page_preview=True)
+        except BadRequest:
+            await message.reply_text(text, reply_markup=self._draft_buttons(draft["id"]),
+                                     disable_web_page_preview=True)
+
+    async def notify_team(self, text: str) -> None:
+        """Jamoaga xabar (masalan, yangi lid): LEADS_CHAT_ID ga yoki har bir adminga."""
+        if self.app is None:
+            return
+        targets = [self.settings.leads_chat_id] if self.settings.leads_chat_id else sorted(self.settings.admin_user_ids)
+        html = md_to_tg_html(text)
+        for chat_id in targets:
+            try:
+                await self.app.bot.send_message(chat_id, html, parse_mode=ParseMode.HTML)
+            except TelegramError as e:
+                log.warning("Jamoaga xabar yuborilmadi (%s): %s", chat_id, e)
+
     @staticmethod
     def _main_keyboard() -> ReplyKeyboardMarkup:
         labels = [a.label for a in AGENTS.values()]
         rows = [[KeyboardButton(x) for x in labels[i : i + 2]] for i in range(0, len(labels), 2)]
         rows.append([KeyboardButton(TEAM_BUTTON), KeyboardButton(NEW_CHAT_BUTTON)])
+        rows.append([KeyboardButton(PROJECT_BUTTON)])
         return ReplyKeyboardMarkup(rows, resize_keyboard=True, is_persistent=True)
 
     @staticmethod
@@ -161,6 +239,7 @@ class BovariBot:
     async def cmd_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         user = update.effective_user
         agent = self._current_agent(user.id)
+        project = self._current_project(user.id)
         lines = [
             f"Assalomu alaykum, {user.first_name}! 👋",
             "",
@@ -173,6 +252,7 @@ class BovariBot:
             "👥 <b>Jamoa rejimi</b> — katta vazifani bir nechta agent birgalikda bajaradi: "
             "/jamoa &lt;vazifa&gt;",
             "",
+            f"Loyiha: <b>{project.label}</b> (almashtirish: /loyiha).",
             f"Hozirgi agent: <b>{agent.label}</b>. Pastdagi tugmalar orqali almashtiring "
             "yoki shunchaki savolingizni yozing. Rasm, PDF va CSV fayllarni ham yuborish mumkin.",
         ]
@@ -187,6 +267,11 @@ class BovariBot:
             "/agentlar — agent tanlash\n"
             f"{agent_cmds}\n"
             "/jamoa &lt;vazifa&gt; — bir nechta agent birgalikda ishlaydi\n"
+            "/loyiha — loyihani tanlash (Bovari Agency, Sarhad Tour)\n"
+            "/kanallar — ulangan Instagram, Telegram kanal va mijozlar boti\n"
+            "/lidlar — mijozlar botidan tushgan bron arizalari\n"
+            "/lid &lt;raqam&gt; &lt;holat&gt; — lid holatini o'zgartirish\n"
+            "/qoralamalar — tasdiq kutayotgan postlar\n"
             "/qaysi — hozirgi agent\n"
             "/yangi — joriy agent bilan suhbatni yangidan boshlash\n"
             "/tozalash — barcha agentlar tarixini o'chirish\n"
@@ -196,7 +281,8 @@ class BovariBot:
             "<code>/kopirayter to'yxona uchun 3 ta reklama matni</code>\n"
             "• Dizaynerga rasm yuborib, tahlil so'rang.\n"
             "• Analitikka CSV/PDF hisobot yuboring.\n"
-            "• Har bir agent sizning suhbat tarixingizni alohida eslab qoladi."
+            "• Har bir agent har bir loyiha bo'yicha suhbatni alohida eslab qoladi.\n"
+            "• Agentlar post qoralamasini tayyorlaydi; u faqat «Chop etish» bosilgandan keyin chiqadi."
         )
         await update.effective_message.reply_text(text, parse_mode=ParseMode.HTML)
 
@@ -209,14 +295,18 @@ class BovariBot:
 
     async def cmd_which(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         agent = self._current_agent(update.effective_user.id)
-        await update.effective_message.reply_text(f"Hozirgi agent: {agent.label}\n{agent.short}")
+        project = self._current_project(update.effective_user.id)
+        await update.effective_message.reply_text(
+            f"Loyiha: {project.label}\nHozirgi agent: {agent.label}\n{agent.short}"
+        )
 
     async def cmd_new(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         agent = self._current_agent(update.effective_user.id)
-        self.storage.reset(update.effective_user.id, agent.key)
+        project = self._current_project(update.effective_user.id)
+        self.storage.reset(update.effective_user.id, conversation_key(project.key, agent.key))
         context.user_data.pop("awaiting_team", None)
         await update.effective_message.reply_text(
-            f"🔄 {agent.label} bilan yangi suhbat boshlandi. Oldingi kontekst o'chirildi."
+            f"🔄 {project.title} · {agent.label} bilan yangi suhbat boshlandi. Oldingi kontekst o'chirildi."
         )
 
     async def cmd_clear(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -237,11 +327,167 @@ class BovariBot:
             cost = (inp or 0) / 1e6 * PRICE_INPUT + (out or 0) / 1e6 * PRICE_OUTPUT
             cost += (cache or 0) / 1e6 * PRICE_CACHE_READ
             total += cost
-            title = AGENTS[key].label if key in AGENTS else key
+            title = self._usage_label(key)
             lines.append(f"{title}: {count} ta so'rov ≈ ${cost:.2f}")
         lines.append(f"\n<b>Jami ≈ ${total:.2f}</b>")
         lines.append("<i>Taxminiy hisob; web qidiruv va kesh yozish alohida hisoblanadi.</i>")
         await update.effective_message.reply_text("\n".join(lines), parse_mode=ParseMode.HTML)
+
+    @staticmethod
+    def _usage_label(key: str) -> str:
+        if key.startswith("client:"):
+            p = PROJECTS.get(key.split(":", 1)[1])
+            return f"🤖 {p.title if p else key} mijozlar boti"
+        project_key, _, agent_key = key.rpartition(":")
+        agent = AGENTS.get(agent_key)
+        name = agent.label if agent else agent_key
+        if project_key and project_key in PROJECTS:
+            return f"{PROJECTS[project_key].emoji} {name}"
+        return name
+
+    # ======================================================= projects & channels
+    async def cmd_project(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        user_id = update.effective_user.id
+        arg = " ".join(context.args or []).strip().lower()
+        if arg in PROJECTS:
+            self.storage.set_project(user_id, arg)
+            await update.effective_message.reply_text(f"✅ Loyiha: {PROJECTS[arg].label}\n{PROJECTS[arg].short}")
+            return
+        project = self._current_project(user_id)
+        await update.effective_message.reply_text(
+            f"Hozirgi loyiha: {project.label}\nQaysi loyiha ustida ishlaymiz?",
+            reply_markup=self._projects_inline(project.key),
+        )
+
+    async def on_project_button(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        query = update.callback_query
+        key = (query.data or "").split(":", 1)[-1]
+        project = PROJECTS.get(key)
+        if project is None:
+            await query.answer("Noma'lum loyiha")
+            return
+        self.storage.set_project(update.effective_user.id, key)
+        context.user_data.pop("awaiting_team", None)
+        await query.answer(f"{project.title} tanlandi")
+        await query.edit_message_text(
+            f"✅ Loyiha: {project.label}\n{project.short}\n\nAgentlar endi shu loyiha kontekstida ishlaydi."
+        )
+
+    async def cmd_channels(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        project = self._current_project(update.effective_user.id)
+        integ = self.settings.integrations_for(project.key)
+        pre = project.env_prefix
+        lines = [f"<b>{project.label}: ulangan kanallar</b>", ""]
+        if integ.tg_channel:
+            try:
+                members = await context.bot.get_chat_member_count(integ.tg_channel)
+                lines.append(f"✅ Telegram kanal {integ.tg_channel}: {members} obunachi")
+            except TelegramError as e:
+                lines.append(f"⚠️ Telegram kanal {integ.tg_channel}: {e}. Botni kanalga admin qiling.")
+        else:
+            lines.append(f"➖ Telegram kanal ulanmagan (<code>{pre}_TG_CHANNEL</code>)")
+        ig = self._instagram(project)
+        if ig:
+            try:
+                prof = await ig.profile()
+                lines.append(
+                    f"✅ Instagram @{prof.get('username', '?')}: {prof.get('followers_count', '?')} obunachi"
+                )
+            except IntegrationError as e:
+                lines.append(f"⚠️ Instagram: {e}")
+        else:
+            lines.append(f"➖ Instagram ulanmagan (<code>{pre}_IG_ACCESS_TOKEN</code>)")
+        if integ.client_bot_token and project.public_info:
+            lines.append("✅ Mijozlar boti ishlayapti (bron arizalari: /lidlar)")
+        elif project.public_info:
+            lines.append(f"➖ Mijozlar boti ulanmagan (<code>{pre}_CLIENT_BOT_TOKEN</code>)")
+        await update.effective_message.reply_text("\n".join(lines), parse_mode=ParseMode.HTML)
+
+    async def cmd_leads(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        project = self._current_project(update.effective_user.id)
+        status = " ".join(context.args or []).strip().lower() or None
+        if status and status not in LEAD_STATUSES:
+            await update.effective_message.reply_text("Holatlar: " + ", ".join(LEAD_STATUSES))
+            return
+        rows = self.storage.leads(project.key, status=status, limit=15)
+        if not rows:
+            await update.effective_message.reply_text(f"{project.title}: lidlar yo'q.")
+            return
+        lines = [f"**{project.title}: oxirgi lidlar**", ""]
+        for r in rows:
+            when = time.strftime("%d.%m %H:%M", time.localtime(r["created_at"]))
+            extra = ", ".join(str(x) for x in (r["trip_date"], f"{r['people']} kishi" if r["people"] else "",
+                                                 r["group_type"]) if x)
+            lines.append(f"#{r['id']} · {r['status']} · {when}\n{r['name']}, {r['phone']}"
+                         + (f" — {extra}" if extra else ""))
+        lines.append("\nHolatni o'zgartirish: /lid 12 aloqada")
+        await self._send_long(update.effective_message, "\n".join(lines))
+
+    async def cmd_lead(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        project = self._current_project(update.effective_user.id)
+        args = context.args or []
+        if len(args) < 2 or not args[0].lstrip("#").isdigit() or args[1].lower() not in LEAD_STATUSES:
+            await update.effective_message.reply_text(
+                "Foydalanish: /lid &lt;raqam&gt; &lt;holat&gt; [izoh]\nHolatlar: " + ", ".join(LEAD_STATUSES),
+                parse_mode=ParseMode.HTML,
+            )
+            return
+        lead_id, status, note = int(args[0].lstrip("#")), args[1].lower(), " ".join(args[2:])
+        ok = self.storage.update_lead(project.key, lead_id, status, note)
+        await update.effective_message.reply_text(
+            f"✅ #{lead_id}: {status}" if ok else f"#{lead_id} lid {project.title} loyihasida topilmadi."
+        )
+
+    async def cmd_drafts(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        project = self._current_project(update.effective_user.id)
+        drafts = self.storage.drafts(project.key, status="kutilmoqda", limit=5)
+        if not drafts:
+            await update.effective_message.reply_text(f"{project.title}: tasdiq kutayotgan qoralama yo'q.")
+            return
+        for d in reversed(drafts):
+            await self._show_draft(update.effective_message, d)
+
+    async def on_draft_button(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        query = update.callback_query
+        parts = (query.data or "").split(":")
+        if len(parts) != 3 or not parts[2].isdigit():
+            await query.answer("Noto'g'ri tugma")
+            return
+        action, draft_id = parts[1], int(parts[2])
+        if not self._is_approver(update.effective_user.id):
+            await query.answer("Chop etishni faqat administrator tasdiqlaydi.", show_alert=True)
+            return
+        draft = self.storage.get_draft(draft_id)
+        if draft is None:
+            await query.answer("Qoralama topilmadi")
+            return
+        if draft["status"] != "kutilmoqda":
+            await query.answer(f"Bu qoralama allaqachon: {draft['status']}", show_alert=True)
+            return
+        if action == "no":
+            self.storage.set_draft_status(draft_id, "bekor qilindi")
+            await query.answer("Bekor qilindi")
+            await query.edit_message_reply_markup(reply_markup=None)
+            await query.message.reply_text(f"❌ Qoralama #{draft_id} bekor qilindi.")
+            return
+        if not self.storage.claim_draft(draft_id):
+            await query.answer("Bu qoralama allaqachon chop etilmoqda.")
+            return
+        await query.answer("Chop etilmoqda…")
+        project = PROJECTS.get(draft["project_key"], PROJECTS[self.settings.default_project])
+        try:
+            link = await publish_draft(
+                draft, bot=context.bot,
+                integrations=self.settings.integrations_for(project.key),
+                ig=self._instagram(project),
+            )
+        except (IntegrationError, TelegramError) as e:
+            self.storage.set_draft_status(draft_id, "kutilmoqda", str(e))
+            await query.message.reply_text(f"⚠️ Qoralama #{draft_id} chop etilmadi: {e}\nTuzatib, qayta bosing.")
+            return
+        self.storage.set_draft_status(draft_id, "chop etildi", link)
+        await query.edit_message_reply_markup(reply_markup=None)
+        await query.message.reply_text(f"✅ Qoralama #{draft_id} chop etildi: {link}")
 
     def make_agent_command(self, agent: Agent) -> Handler:
         async def handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -290,6 +536,10 @@ class BovariBot:
                 return
         if text == NEW_CHAT_BUTTON:
             await self.cmd_new(update, context)
+            return
+        if text == PROJECT_BUTTON:
+            context.args = []
+            await self.cmd_project(update, context)
             return
         if text == TEAM_BUTTON:
             context.user_data["awaiting_team"] = True
@@ -387,16 +637,26 @@ class BovariBot:
             await msg.reply_text("⏳ Oldingi so'rovingiz hali bajarilmoqda, biroz kuting…")
         async with lock:
             agent = self._current_agent(user_id)
-            history = self.storage.history(user_id, agent.key, self.settings.history_turns)
+            project = self._current_project(user_id)
+            conv = conversation_key(project.key, agent.key)
+            history = self.storage.history(user_id, conv, self.settings.history_turns)
+            tools = self._tools(project, context.bot, user_id)
             async with self._typing(msg.chat_id, context.bot):
                 try:
-                    reply = await self.llm.ask_agent(agent, history, content)
+                    reply = await self.llm.ask_agent(agent, history, content, project=project, tools=tools)
                 except LLMError as e:
                     await msg.reply_text(f"⚠️ {e}")
                     return
-            self.storage.add_turn(user_id, agent.key, stored_text, reply.text)
-            self._log_usage(user_id, agent.key, reply)
-            await self._send_long(msg, self._format_reply(reply), header=f"**{agent.label}**")
+            self.storage.add_turn(user_id, conv, stored_text, reply.text)
+            self._log_usage(user_id, conv, reply)
+            header = f"**{agent.label}**" if project.key == self.settings.default_project else (
+                f"**{project.emoji} {project.title} · {agent.label}**"
+            )
+            await self._send_long(msg, self._format_reply(reply), header=header)
+            for draft_id in tools.created_drafts:
+                draft = self.storage.get_draft(draft_id)
+                if draft:
+                    await self._show_draft(msg, draft)
 
     async def cmd_team(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         task = " ".join(context.args or []).strip()
@@ -415,9 +675,10 @@ class BovariBot:
         if lock.locked():
             await msg.reply_text("⏳ Oldingi so'rovingiz hali bajarilmoqda, biroz kuting…")
         async with lock:
+            project = self._current_project(user_id)
             async with self._typing(msg.chat_id, context.bot):
                 try:
-                    plan = await self.llm.plan_team_task(task)
+                    plan = await self.llm.plan_team_task(task, project)
                 except LLMError as e:
                     await msg.reply_text(f"⚠️ {e}")
                     return
@@ -426,7 +687,7 @@ class BovariBot:
                 if not steps:
                     await msg.reply_text("Koordinator vazifani taqsimlay olmadi. Batafsilroq yozing.")
                     return
-                plan_lines = [f"**👥 Jamoa rejasi:** {plan.get('summary', '')}", ""]
+                plan_lines = [f"**👥 Jamoa rejasi ({project.title}):** {plan.get('summary', '')}", ""]
                 plan_lines += [
                     f"{i}. {AGENTS[s['agent']].label} — {s['task']}" for i, s in enumerate(steps, 1)
                 ]
@@ -440,11 +701,11 @@ class BovariBot:
                     if previous:
                         prompt += f"\n\nJamoadoshlaringning natijalari (ularga tayan):\n\n{previous}"
                     try:
-                        reply = await self.llm.ask_agent(agent, [], prompt)
+                        reply = await self.llm.ask_agent(agent, [], prompt, project=project)
                     except LLMError as e:
                         await msg.reply_text(f"⚠️ {agent.label}: {e}")
                         continue
-                    self._log_usage(user_id, agent.key, reply)
+                    self._log_usage(user_id, conversation_key(project.key, agent.key), reply)
                     results.append((agent, reply.text))
                     await self._send_long(
                         msg, self._format_reply(reply), header=f"**{i}/{len(steps)} · {agent.label}**"
@@ -452,11 +713,11 @@ class BovariBot:
 
                 if len(results) >= 2:
                     try:
-                        summary = await self.llm.synthesize(task, results, SYNTHESIS_INSTRUCTION)
+                        summary = await self.llm.synthesize(task, results, SYNTHESIS_INSTRUCTION, project)
                     except LLMError as e:
                         await msg.reply_text(f"⚠️ Yakuniy xulosa: {e}")
                         return
-                    self._log_usage(user_id, "jamoa", summary)
+                    self._log_usage(user_id, conversation_key(project.key, "jamoa"), summary)
                     await self._send_long(msg, summary.text, header="**🧭 Koordinator xulosasi**")
 
     async def on_error(self, update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -475,6 +736,10 @@ class BovariBot:
             BotCommand("agentlar", "Agent tanlash"),
             *[BotCommand(a.key, a.title) for a in AGENTS.values()],
             BotCommand("jamoa", "Bir nechta agent birgalikda"),
+            BotCommand("loyiha", "Loyihani tanlash"),
+            BotCommand("kanallar", "Instagram, Telegram kanal, mijozlar boti"),
+            BotCommand("lidlar", "Bron arizalari (CRM)"),
+            BotCommand("qoralamalar", "Tasdiq kutayotgan postlar"),
             BotCommand("yangi", "Yangi suhbat"),
             BotCommand("qaysi", "Hozirgi agent"),
             BotCommand("tozalash", "Tarixni tozalash"),
@@ -490,7 +755,8 @@ class BovariBot:
             bot.set_my_description(
                 "Bovari Agency — marketing, SMM va video production agentligi.\n\n"
                 "Bu bot jamoaning 7 ta AI agentini birlashtiradi: Marketolog, SMM menejer, "
-                "Proyekt menejer, Dizayner, Kopirayter, Analitik va Video montajyor."
+                "Proyekt menejer, Dizayner, Kopirayter, Analitik va Video montajyor. "
+                "Loyihalar: " + ", ".join(p.title for p in PROJECTS.values()) + "."
             ),
         ):
             try:
@@ -506,6 +772,7 @@ class BovariBot:
             .post_init(self.post_init)
             .build()
         )
+        self.app = app
         g = self.guarded
         app.add_handler(CommandHandler("start", g(self.cmd_start)))
         app.add_handler(CommandHandler(["yordam", "help"], g(self.cmd_help)))
@@ -515,9 +782,16 @@ class BovariBot:
         app.add_handler(CommandHandler("tozalash", g(self.cmd_clear)))
         app.add_handler(CommandHandler("statistika", g(self.cmd_stats)))
         app.add_handler(CommandHandler("jamoa", g(self.cmd_team)))
+        app.add_handler(CommandHandler("loyiha", g(self.cmd_project)))
+        app.add_handler(CommandHandler("kanallar", g(self.cmd_channels)))
+        app.add_handler(CommandHandler("lidlar", g(self.cmd_leads)))
+        app.add_handler(CommandHandler("lid", g(self.cmd_lead)))
+        app.add_handler(CommandHandler("qoralamalar", g(self.cmd_drafts)))
         for agent in AGENTS.values():
             app.add_handler(CommandHandler(agent.key, g(self.make_agent_command(agent))))
         app.add_handler(CallbackQueryHandler(g(self.on_agent_button), pattern=r"^agent:"))
+        app.add_handler(CallbackQueryHandler(g(self.on_project_button), pattern=r"^project:"))
+        app.add_handler(CallbackQueryHandler(g(self.on_draft_button), pattern=r"^draft:"))
         app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, g(self.on_text)))
         app.add_handler(MessageHandler(filters.PHOTO, g(self.on_photo)))
         app.add_handler(MessageHandler(filters.Document.ALL, g(self.on_document)))

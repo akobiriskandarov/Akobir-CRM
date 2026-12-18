@@ -24,6 +24,12 @@ Agentlar Claude (Anthropic) modeli asosida ishlaydi va agentlik konteksti, metod
 - **Kirish nazorati** — faqat `ALLOWED_USER_IDS` dagi jamoa a'zolari foydalanadi.
 - **Xarajat nazorati** — `/statistika` (admin): oxirgi 30 kun bo'yicha agentlar kesimida taxminiy xarajat.
 - **Guruhda ishlash** — guruhga qo'shilsa, faqat `@bot` deb murojaat qilinganda yoki botga reply qilinganda javob beradi.
+- **🗂 Loyihalar** — `/loyiha`: bir xil agentlar turli biznes uchun ishlaydi (hozir **Bovari Agency** va
+  **🏔 Sarhad Tour**). Har bir loyiha bo'yicha suhbat tarixi alohida.
+- **Kanallar** — agentlar loyihaning Telegram kanali va Instagram akkauntini ko'radi (statistika, oxirgi
+  postlar) va post **qoralamasini** tayyorlaydi. Post faqat admin «✅ Chop etish» bosgandan keyin chiqadi.
+- **Mijozlar boti** — loyiha uchun alohida ochiq bot: savollarga javob beradi, bron arizasini (ism, telefon,
+  sana, odam soni) CRM'ga yozadi va jamoaga xabar beradi. `/lidlar`, `/lid 12 aloqada` — boshqaruv.
 
 ## O'rnatish (10 daqiqa)
 
@@ -49,6 +55,24 @@ Agentlar Claude (Anthropic) modeli asosida ishlaydi va agentlik konteksti, metod
    docker compose up -d --build
    ```
 
+## Kanallarni ulash
+
+Har bir loyiha uchun `.env` da o'z prefiksi bilan (`SARHAD_...`, `BOVARI_...`). Tekshirish: botda `/kanallar`.
+
+1. **Telegram kanal.** Jamoa botini kanalga **admin** qilib qo'shing («Xabar joylash» huquqi), so'ng
+   `SARHAD_TG_CHANNEL=@kanal_username`. Agentlar obunachilar sonini ko'radi va post qoralamasini beradi.
+   Telegram Bot API post ko'rishlar sonini bermaydi — shuning uchun bu ko'rsatkich yo'q.
+2. **Instagram.** Akkaunt **Business yoki Creator** bo'lishi kerak. developers.facebook.com → ilova →
+   «Instagram API with Instagram Login» → akkauntni ulab token oling (huquqlar:
+   `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_insights`).
+   `SARHAD_IG_ACCESS_TOKEN=...`. Token 60 kunda eskiradi — yangilab turing.
+   Instagram'ga post faqat **ochiq https rasm havolasi (JPEG)** bilan chiqadi; Reels/karusel va Direct
+   xabarlari hozircha ulanmagan.
+3. **Mijozlar boti.** @BotFather'da **alohida** bot oching (masalan `sarhad_tour_bot`) va
+   `SARHAD_CLIENT_BOT_TOKEN=...`. U jamoa boti bilan bitta jarayonda ishga tushadi. Bot faqat ochiq
+   ma'lumotni (narx, dastur, aloqa) biladi; tannarx va foyda unga berilmaydi. Bronni tasdiqlamaydi va to'lov
+   olmaydi — faqat arizani yozadi. Yangi lid haqida xabar `LEADS_CHAT_ID` guruhiga (yoki adminlarga) boradi.
+
 ## Sozlamalar (`.env`)
 
 | O'zgaruvchi | Standart | Izoh |
@@ -57,7 +81,11 @@ Agentlar Claude (Anthropic) modeli asosida ishlaydi va agentlik konteksti, metod
 | `CLAUDE_EFFORT` | `medium` | Fikrlash chuqurligi: `low` (arzon, tez) … `max`. Marketolog va Analitik doim `high` |
 | `HISTORY_TURNS` | `12` | Har bir agent eslab qoladigan oxirgi savol-javoblar soni |
 | `WEB_SEARCH` | `true` | Marketolog va Analitik uchun internet qidiruvi |
-| `DB_PATH` | `data/bovari.db` | SQLite baza (tarix va statistika) |
+| `DB_PATH` | `data/bovari.db` | SQLite baza (tarix, statistika, lidlar, qoralamalar) |
+| `DEFAULT_PROJECT` | `bovari` | Boshlang'ich loyiha |
+| `CLIENT_MODEL` | `claude-sonnet-5-5` | Mijozlar boti modeli (arzonroq) |
+| `CLIENT_DAILY_LIMIT` | `40` | Bitta mijozga kunlik xabar limiti |
+| `LEADS_CHAT_ID` | — | Yangi lidlar haqida xabar boradigan guruh |
 
 ## Agentlarni moslashtirish
 
@@ -67,14 +95,20 @@ Barcha ko'rsatmalar `bovari_bot/agents.py` faylida:
 - Har bir agentning `role_prompt` — rol, vazifalar va javob formati.
 - Yangi agent qo'shish: yangi `Agent(...)` yarating va `AGENTS` ga qo'shing — buyruq va tugma avtomatik paydo bo'ladi.
 
+Yangi loyiha (biznes) qo'shish: `bovari_bot/projects.py` da `Project(...)` yarating va `PROJECTS` ga
+qo'shing. `context` — ichki ma'lumot (faqat jamoa agentlari ko'radi), `public_info` — mijozlar boti uchun.
+
 ## Tuzilma
 
 ```
 bovari_bot/
   agents.py      — 7 agent va koordinator ko'rsatmalari
+  projects.py    — loyihalar (Bovari, Sarhad Tour): ichki kontekst va mijozlar uchun ochiq ma'lumot
+  integrations.py— Instagram Graph API, Telegram kanal, agent vositalari (qoralama, statistika, CRM)
+  client_bot.py  — mijozlar boti (savol-javob, bron arizasi)
   llm.py         — Claude API (adaptive thinking, web qidiruv, prompt cache, refusal fallback)
   bot.py         — Telegram handlerlari, klaviaturalar, jamoa rejimi
-  storage.py     — SQLite: tanlangan agent, suhbat tarixi, xarajat logi
+  storage.py     — SQLite: agent/loyiha tanlovi, suhbat tarixi, xarajat logi, lidlar, qoralamalar
   formatting.py  — Markdown → Telegram HTML, uzun javoblarni bo'laklash
 tests/           — pytest testlari (API ga murojaat qilmaydi)
 ```

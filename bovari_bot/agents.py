@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .projects import BOVARI, Project
+
 AGENCY_CONTEXT = """\
 Sen Bovari Agency marketing jamoasining a'zosisan. Bovari Agency — O'zbekistondagi \
 marketing, SMM, video production va digital strategiya agentligi. Asoschisi va \
@@ -70,7 +72,23 @@ class Agent:
 
     @property
     def system_prompt(self) -> str:
-        return f"{AGENCY_CONTEXT}\n\n## Sening roling: {self.title}\n\n{self.role_prompt}"
+        return self.system_prompt_for(BOVARI)
+
+    def system_prompt_for(self, project: Project, extra: str = "") -> str:
+        """Umumiy kontekst + loyiha konteksti + rol (+ loyihaga xos qo'shimcha).
+
+        Prompt cache uchun tartib muhim: o'zgarmas qismlar boshida turadi.
+        """
+        parts = [AGENCY_CONTEXT]
+        if project.context:
+            parts.append(project.context)
+        parts.append(f"## Sening roling: {self.title}\n\n{self.role_prompt}")
+        addendum = project.role_addenda.get(self.key)
+        if addendum:
+            parts.append(addendum)
+        if extra:
+            parts.append(extra)
+        return "\n\n".join(parts)
 
 
 MARKETOLOG = Agent(
@@ -285,16 +303,19 @@ AGENTS: dict[str, Agent] = {
 DEFAULT_AGENT_KEY = MARKETOLOG.key
 
 
-COORDINATOR_PROMPT = f"""\
+def coordinator_prompt(project: Project = BOVARI) -> str:
+    agents = "\n".join(f"- {a.key}: {a.title} — {a.short}" for a in AGENTS.values())
+    project_block = f"{project.context}\n\n" if project.context else ""
+    return f"""\
 {AGENCY_CONTEXT}
 
-## Sening roling: Jamoa koordinatori
+{project_block}## Sening roling: Jamoa koordinatori
 
 Sen Bovari Agency marketing jamoasining koordinatorisan. Akobir senga katta vazifa beradi. \
-Sen vazifani jamoadagi agentlar o'rtasida taqsimlaysan.
+Sen vazifani jamoadagi agentlar o'rtasida taqsimlaysan. Joriy loyiha: {project.title}.
 
 Mavjud agentlar:
-{chr(10).join(f"- {a.key}: {a.title} — {a.short}" for a in AGENTS.values())}
+{agents}
 
 Qoidalar:
 - Faqat vazifa uchun haqiqatan kerak bo'lgan agentlarni tanla (odatda 2–4 ta, ko'pi bilan 5 ta).
@@ -303,6 +324,9 @@ natijasini ko'radi (masalan: marketolog → smm → kopirayter → dizayner → 
 - Har bir agentga o'zbek tilida aniq, mustaqil topshiriq yoz: nimani qilishi va qanday \
 natija berishi kerak.
 """
+
+
+COORDINATOR_PROMPT = coordinator_prompt(BOVARI)
 
 PLAN_SCHEMA = {
     "type": "object",
