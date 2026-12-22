@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<title>CMO ustoz</title>
+<meta name="claude:search" content="Ta'lim biznesida marketing direktori (CMO) bo'lishga tayyorlaydigan shaxsiy AI ustoz. Jonli multfilm personaj savol beradi, javobni ovoz yoki matn bilan oladi, baho qo'yadi va xatolarni eslab qoladi. 32 mavzu, dars, keys, vazifa, imtihon, diagnostika va ish suhbati mashqi. Oq fon, qalin konturli personaj.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1013);--ink:light-dark(#15161a,#f3f3f5);--soft:light-dark(#5b5e68,#a9acb8);--line:light-dark(#dcdde3,#30323a);--blue:light-dark(#1f45f0,#7d95ff);--on:light-dark(#fff,#0f1013);--red:light-dark(#d9182c,#ff6472);--yel:#ffc21a;--c:var(--blue)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:21px;font-weight:800}h2{font-size:26px;font-weight:800;line-height:1.1}
+header,main{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-top:14px}header h1{margin-right:auto}
+button,select,textarea{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;min-height:46px;padding:8px 14px}
+button{cursor:pointer;font-weight:500}button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header select,header button{font-size:16px;min-height:44px;padding:6px 10px}
+.go{background:var(--blue);border-color:var(--blue);color:var(--on)}
+main{display:grid;gap:36px;grid-template-columns:minmax(0,1fr);padding-block:12px 60px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 370px}#stage{position:sticky;top:12px;align-self:start}}
+#stage{text-align:center}#topic{font-size:19px;font-weight:700;margin-top:4px}
+#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}#tabs button{border-color:transparent;padding:8px 14px}#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+svg{display:block;margin:auto;width:min(100%,440px);height:auto;overflow:visible}
+#body{fill:var(--bg);stroke:var(--c);stroke-width:9;stroke-linejoin:round;transition:stroke .3s}
+#face{fill:var(--ink)}.lid{fill:var(--bg);transition:transform .3s}.eye{transition:opacity .2s}
+#mouth{transform-box:fill-box;transform-origin:center;transition:transform .15s}
+.talk #mouth{animation:t .22s infinite alternate}@keyframes t{to{transform:scaleY(2.6)}}
+#bob{animation:b 2.6s ease-in-out infinite alternate}@keyframes b{to{transform:translateY(-7px)}}
+.fx{opacity:0;transition:opacity .3s}.jahl #fire,.jahl #smoke,.yigi #tears,.faxr #stars{opacity:1}
+.faxr .eye{opacity:0}
+#fire path{transform-box:fill-box;transform-origin:50% 100%;animation:f .28s infinite alternate}#fire path:nth-child(even){animation-delay:-.15s}@keyframes f{to{transform:scaleY(1.3) scaleX(.9)}}
+#smoke circle{transform-box:fill-box;transform-origin:center;animation:s 1.3s infinite}#smoke circle:nth-child(even){animation-delay:-.6s}@keyframes s{to{transform:translateY(-34px) scale(1.5);opacity:0}}
+#tears path{animation:d .9s infinite}@keyframes d{to{transform:translateY(34px);opacity:0}}
+
+svg{width:min(78%,350px)!important}
+#say{font-size:clamp(18px,2vw,22px);line-height:1.42;font-weight:500;max-width:36em;margin:2px auto 14px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3em;text-wrap:pretty}
+#me{color:var(--soft);font-size:16px;max-width:40em;margin:0 auto 6px;min-height:1.5em}
+#src{font-size:15px;margin:0 0 12px}#src a{color:var(--blue);margin:0 8px;overflow-wrap:anywhere}
+form{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;max-width:760px;margin:auto;text-align:left}
+textarea{width:100%;resize:vertical;min-height:52px;height:78px;font-size:17px}form button{min-height:52px;align-self:end}
+#mic.on{background:var(--red);border-color:var(--red);color:var(--bg)}
+.note{color:var(--soft);font-size:15px;margin-top:10px}#warn{color:var(--red)}
+#stage details{max-width:760px;margin:14px auto 0;text-align:left;border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:700}
+#stage ul{margin:0 0 12px;padding-left:20px}#log p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}#log .u{color:var(--soft)}
+#bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:12px 0 6px}#bar i{display:block;height:100%;background:var(--blue)}
+.sp{display:grid;gap:8px;margin:16px 0}
+#list details{border-top:1px solid var(--line)}#list summary span{float:right;color:var(--soft);font-weight:400}
+#list button{display:flex;gap:10px;width:100%;text-align:left;border-color:transparent;padding:8px 10px;margin-bottom:4px;line-height:1.3;align-items:center}
+#list button b{margin-left:auto;font-weight:700;font-size:15px;border-radius:8px;padding:2px 8px;flex:none}#list .ok b{background:var(--blue);color:var(--on)}#list .mid b{background:var(--yel);color:#15161a}
+#list [aria-current=true]{border-color:var(--ink)}
+@media(max-width:560px){header h1{flex:0 0 100%}header>select,header>button{flex:1 1 0;font-size:15px;padding:6px 8px}form{grid-template-columns:1fr 1fr}form label{grid-column:1/-1;order:-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>CMO ustoz</h1>
+<select id="xar" aria-label="Ustoz xarakteri"><option value="qattiq">Qattiqqo'l</option><option value="talab">Talabchan</option><option value="yumshoq">Yumshoq</option></select>
+<select id="til" aria-label="Mikrofon tili"><option value="uz-UZ">Mikrofon: uz</option><option value="ru-RU">Mikrofon: ru</option></select>
+<button id="ovoz" type="button" hidden></button></header>
+<main><section id="stage"><p id="topic"></p><nav id="tabs" aria-label="Mashg'ulot turi"></nav>
+<svg viewBox="0 0 440 300" role="img" aria-label="Ustoz personaji">
+<ellipse cx="220" cy="284" rx="92" ry="9" fill="var(--line)"/>
+<g id="bob"><g id="top"><g id="smoke" class="fx" fill="var(--bg)" stroke="var(--soft)" stroke-width="3"><circle cx="150" cy="-34" r="13"/><circle cx="172" cy="-46" r="10"/><circle cx="288" cy="-34" r="13"/><circle cx="268" cy="-48" r="10"/></g><g id="fire" class="fx"></g></g>
+<path id="body"/>
+<g id="face"><g class="eye"><ellipse cx="190" cy="0" rx="13" ry="14"/><ellipse cx="250" cy="0" rx="13" ry="14"/></g><g class="eye"><rect class="lid" id="l1" x="168" y="-32" width="44" height="24"/><rect class="lid" id="l2" x="228" y="-32" width="44" height="24"/></g>
+<g id="stars" class="fx"></g><path id="mouth"/>
+<g id="tears" class="fx" fill="#2f9bff"><path d="M186 16q-9 15 0 19q9-4 0-19"/><path d="M254 16q-9 15 0 19q9-4 0-19"/></g></g></g></svg>
+
+<p id="me"></p><p id="say" aria-live="polite">Yuklanmoqda…</p><p id="src"></p>
+<p id="acts"><button id="start" class="go" type="button" disabled>Boshlash</button></p>
+<form id="form" hidden><button id="mic" type="button" hidden>Gapirish</button><label><textarea id="inp" aria-label="Javobingiz" placeholder="Javobingizni yozing"></textarea></label><button id="send" class="go">Yuborish</button></form>
+<p class="note" id="warn" role="status"></p>
+<details id="konsp"><summary>Mavzu konspekti va vazifa</summary><ul id="pts"></ul><p id="task"></p><p class="note" id="errs"></p></details>
+<details><summary>Suhbat tarixi</summary><div id="log"></div><button id="reset" type="button">Bu suhbatni boshidan boshlash</button></details>
+</section>
+<aside><h2>Dastur</h2><div id="bar"><i></i></div><p id="stat"></p><div class="sp"><button id="next" class="go" type="button"></button><button id="diag" type="button"></button><button id="int" type="button"></button></div><div id="list"></div>
+<p class="note">Mavzu imtihonda 75 ball va undan yuqori olinganda yopiladi. 14 kundan keyin takrorlash so'raladi.</p></aside></main>
+<script>{
+const $=i=>document.getElementById(i),B=$('body'),svg=document.querySelector('svg');
+// Har shakl tepa markazdan, soat yo'nalishida chiziladi; y - yuz balandligi
+const S={
+pill:['M220 130H270C345 130 345 262 270 262H170C95 262 95 130 170 130Z',192],
+kitob:['M220 128C250 104 300 104 338 120V252C300 236 250 238 220 262C190 238 140 236 102 252V120C140 104 190 104 220 128Z',178],
+lampa:['M220 72C290 72 318 128 296 172C284 196 266 204 264 226V262H176V226C174 204 156 196 144 172C122 128 150 72 220 72Z',146],
+voronka:['M220 92H336L262 196V262H178V196L104 92Z',134],
+grafik:['M220 134H270V84H332V262H108V184H170V134Z',206],
+bulut:['M220 92C262 78 296 104 294 134C344 132 356 200 316 220C308 256 262 266 220 250C178 266 132 256 124 220C84 200 96 132 146 134C144 104 178 78 220 92Z',176],
+nishon:['M220 78C346 78 346 262 220 262C94 262 94 78 220 78Z',164]};
+// kayfiyat: rang, qovoq burchagi, qovoq y, og'iz
+const M={jahl:['--red',24,6,'M206 30h28v5h-28z'],norozi:['--soft',16,3,'M208 30h24v5h-24z'],oddiy:['--blue',8,0,'M208 29h24v5h-24z'],faxr:['--blue',0,-20,'M200 24h40q-4 20-20 20t-20-20z'],yigi:['--blue',-20,2,'M206 34q14-14 28 0v5q-14-12-28 0z'],kulgi:['--blue',0,-12,'M202 24h36q-4 16-18 16t-18-16z']};
+$('fire').innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=160+i*20,h=[30,44,36,54,38,46,28][i];return `<path d="M${x-15} 14Q${x-12} ${-h*.5} ${x} ${-h}Q${x+13} ${-h*.4} ${x+15} 14Z" fill="${i%2?'#ffb400':'#ff4b1f'}"/>`}).join('');
+$('stars').innerHTML=[190,250].map(x=>`<path fill="#ffb400" d="M${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?9:21;return (x+r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('L')}Z"/>`).join('');
+const N=140,P={};for(const k in S){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',S[k][0]);const L=p.getTotalLength();P[k]=[...Array(N)].map((_,i)=>{const q=p.getPointAtLength(L*i/N);return[q.x,q.y]})}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let now=P.pill,fy=S.pill[1],raf,tid;
+const draw=(p,y)=>{now=p;fy=y;B.setAttribute('d','M'+p.map(a=>a[0].toFixed(1)+' '+a[1].toFixed(1)).join('L')+'Z');$('face').setAttribute('transform',`translate(0 ${y})`);
+ const m=p.filter(a=>a[0]>165&&a[0]<275&&a[1]<y);$('top').setAttribute('transform',`translate(0 ${Math.max(...m.map(a=>a[1]))+2})`)};
+const show=(k,m)=>{const a=now,b=P[k],y0=fy,y1=S[k][1],t0=performance.now();cancelAnimationFrame(raf);
+ const f=t=>{const u=calm?1:Math.max(0,Math.min(1,(t-t0)/480)),v=u-1,e=1+2.2*v*v*v+1.2*v*v;draw(a.map((q,i)=>[q[0]+(b[i][0]-q[0])*e,q[1]+(b[i][1]-q[1])*e]),y0+(y1-y0)*e);if(u<1)raf=requestAnimationFrame(f)};f(t0+(calm?1e3:0));if(!calm)raf=requestAnimationFrame(f);
+ const[c,r,ly,mo]=M[m];svg.setAttribute('class',m);svg.style.setProperty('--c',`var(${c})`);$('mouth').setAttribute('d',mo);
+ [['l1',190,1],['l2',250,-1]].forEach(([i,x,s])=>{$(i).style.transformOrigin=x+'px -8px';$(i).style.transform=`translateY(${ly}px) rotate(${r*s}deg)`})};
+
+const talk=v=>svg.classList.toggle('talk',v);
+// ---------- Dastur: [id, nomi, [bilish shart], vazifa, webQidiruv]
+const DASTUR=[
+["Poydevor",[
+["maqsad","Biznes maqsaddan marketing maqsadga",["Biznes maqsad pul yoki faol o'quvchi soni bilan o'lchanadi, marketing maqsad undan kelib chiqadi","Faol o'quvchi = oy boshidagi + yangi kelgan - ketgan","Obunachi va qamrov oraliq ko'rsatkich, natija emas","Maqsad: son, muddat, mas'ul"],"Markaz uchun 12 oylik bitta biznes maqsad va undan chiqqan 3 ta marketing maqsadni yozing."],
+["bozor","Samarqand ta'lim bozori",["TAM, SAM, SOM va pastdan yuqoriga hisoblash: bolalar soni × to'lashga qodir oila ulushi × o'rtacha to'lov","Kurs bozori va xususiy maktab bozori alohida hisoblanadi","Bozor o'sishi bilan ulush o'sishini farqlash","Har taxminning manbasi yozilishi kerak"],"Bitta filial atrofidagi bozorni pastdan yuqoriga hisoblang."],
+["mijoz","Ota-ona va o'quvchi: kim to'laydi, kim tanlaydi",["To'lovchi (ota-ona), foydalanuvchi (bola) va ta'sir qiluvchi (qarindosh, o'qituvchi) boshqa odamlar","Jobs to be done: oila darsni emas, kelajak va xotirjamlikni sotib oladi","5-10 ta chuqur intervyu: fikr emas, oxirgi qaror tarixi so'raladi","Maktab tanlash qarori kurs tanlashdan uzoq va qo'rquvi katta"],"3 ta ota-ona bilan suhbat uchun 8 ta savol tuzing."],
+["raqobat","Raqobatchi tahlili",["Bevosita, bilvosita va 'hech narsa qilmaslik' raqobati","Yashirin mijoz: qo'ng'iroq, javob vaqti, sinov darsi, narx","Taqqoslash mijoz uchun muhim mezonlar bo'yicha qilinadi","Farq qilmaydigan ustunlik ustunlik emas"],"3 raqobatchiga yashirin mijoz bo'lib qo'ng'iroq qiling, 6 mezonda jadval tuzing.",1]]],
+["Strategiya",[
+["stp","Segment va fokus",["Segment ehtiyoj va xulq bo'yicha ajratiladi, faqat yosh bo'yicha emas","Tanlash mezoni: hajm, marja, yetib borish osonligi, bizning kuchimiz","Fokus tanlash nimadandir voz kechish degani","IELTS'ga shoshilayotgan bitiruvchi va 7 yoshli bolaning onasi boshqa xabar oladi"],"4 segmentni 4 mezonda baholab, 2 tasini tanlang."],
+["pozitsiya","Pozitsiyalash",["Formula: kimga, qaysi kategoriyada, qanday farq, nima isbot","'Sifatli ta'lim' pozitsiya emas, hamma aytadi","Isbot: o'quvchi natijalari, ulushi va shartlari bilan, tanlab olingan bitta misol emas","Pozitsiya o'qituvchidan qabulxonagacha hamma joyda sezilishi kerak"],"O'quv markazi va maktab uchun bittadan pozitsiya jumlasi yozing."],
+["portfel","Ikki brend, bitta ega: markaz va maktab",["Brend arxitekturasi: bitta soyabon brend yoki alohida brendlar","Markaz o'quvchisi oilasi maktab uchun eng iliq auditoriya","Kross-sotuv voronkasi: bilish, ochiq eshik kuni, sinov kuni, qabul","Xavf: brendlar chalkashishi, bir-birining mijozini yeyishi, bir joydagi inqiroz ikkinchisiga o'tishi"],"Markazdan maktabga o'tish voronkasini bosqich va konversiya taxminlari bilan chizing."],
+["assortiment","Kurslar portfeli tahlili",["ABC tahlil daromad emas, marja bo'yicha","Guruh to'lishi: 8 kishilik va 14 kishilik guruh iqtisodi boshqa","Kirish mahsuloti, asosiy mahsulot, davom mahsuloti","Qaysi kursni yopish ham marketing qarori"],"5 kursni marja va guruh to'lishi bo'yicha saralang, bittasini yopishni asoslang."]]],
+["Pul",[
+["foyda","Foyda formulasi",["Foyda = murojaat × konversiya × o'rtacha to'lov × o'qish oylari × marja - doimiy xarajat","Har omil 10% o'ssa natija qancha o'zgarishini solishtirish","Eng arzon richag ko'pincha konversiya va ushlab qolish","Daromad, yalpi foyda va sof foyda farqi"],"Bitta filial foyda formulasini raqam bilan to'ldiring, eng kuchli richagni toping."],
+["unit","Unit economics: CAC, LTV, qoplash",["CAC = barcha marketing va sotuv xarajati ÷ yangi to'lagan o'quvchi","LTV = oylik to'lov × yalpi marja ÷ oylik ketish ulushi","Misol: 500 ming × 50% ÷ 10% = 2,5 mln","LTV/CAC 3 atrofida umumiy mo'ljal, qonun emas; qoplash muddati = CAC ÷ oylik yalpi foyda"],"IELTS kursi va maktab uchun CAC, LTV va qoplash muddatini alohida hisoblang."],
+["narx","Narx siyosati",["Marja 50% bo'lganda 20% chegirma foydaning 40% ini oladi, o'sha foyda uchun sotuv 67% oshishi kerak","Narx qadriyatga, xarajatga va raqobatga qarab: uchalasi ham kerak","Chegirma o'rniga: paket, oldindan to'lov, aka-uka tarifi, muddatli bonus","Narx oshirish: avval yangi mijozlarga, sababi va muddati bilan"],"3 bosqichli paket tuzing: tarkibi, narxi, marjasi."],
+["taklif","Taklif va sinov darsi",["Taklif = natija + isbot + xavfni kamaytirish + muddat","Kafolat faqat bajarib bo'ladigan shart bilan beriladi, IELTS balini va'da qilish xavfli","Sinov darsi sotuv bosqichi: diagnostika, natija, keyingi qadam","Soxta tanqislik ishonchni yo'qotadi"],"Sinov darsi ssenariysini daqiqama-daqiqa yozing, oxiri to'lov taklifi bilan."]]],
+["Qabul voronkasi",[
+["voronka","Voronka matematikasi",["Bosqichlar: ko'rish, murojaat, bog'lanish, sinov darsi, to'lov, 2-oy to'lovi","Teskari hisob: 100 to'lov uchun, konversiya 20% bo'lsa, 500 murojaat","Teshik eng katta yo'qotish bo'lgan bosqich, eng tor joydan boshlanadi","Umumiy konversiya bosqichlar ko'paytmasi"],"Bir oylik voronkani teskari hisoblang va eng katta teshikni belgilang."],
+["callcrm","Call-markaz va CRM",["Birinchi javob tezligi konversiyaga kuchli ta'sir qiladi, uni daqiqada o'lchash","Skript: ehtiyoj savoli, qadriyat, e'tiroz, aniq keyingi qadam","CRM da har murojaatda manba, bosqich, keyingi vazifa va yo'qotish sababi","Marketing va sotuv o'rtasida kelishuv: sifatli murojaat ta'rifi va javob muddati"],"CRM bosqichlari va majburiy maydonlarni yozing, javob vaqti normasini qo'ying."],
+["mavsum","Qabul kampaniyasi va mavsum",["Maktab qabuli va kurs mavsumi turli taqvimda yuradi","Kampaniya avgustda emas, bir necha oy oldin isitish bilan boshlanadi","Bosqichlar: isitish, ochiq eshik, erta qabul, asosiy qabul, yopish","Past mavsumda ushlab qolish va oldindan to'lov ishlaydi"],"Maktabning keyingi o'quv yili qabuli uchun oyma-oy reja tuzing."],
+["ushlash","Ushlab qolish va tavsiya",["Ketish ulushi = oy davomida ketgan ÷ oy boshidagi faol o'quvchi","Ketish belgilari: davomat tushishi, uy vazifasi, ota-ona jimligi","Ketish 10% dan 8% ga tushsa, o'rtacha o'qish muddati 10 oydan 12,5 oyga chiqadi","Tavsiya tizimi: qachon so'raladi, kimga nima beriladi, qanday o'lchanadi"],"30 kunlik yangi o'quvchini ushlash rejasini va tavsiya dasturini yozing."]]],
+["Kanallar",[
+["kanal","Kanal strategiyasi",["Kanal auditoriya va voronka bosqichiga qarab tanlanadi","Pullik, o'z va ishonch orqali (tavsiya, OAV) kanallar","2-3 kanalda chuqur, 8 tasida sayoz emas","Asosiy budjet ishlayotganga, kichik qismi testga"],"2 segment uchun kanal xaritasini va budjet ulushini tuzing."],
+["kontent","Kontent strategiya",["Har kontent bitta biznes vazifaga xizmat qiladi: talab, ishonch, sotuv, ushlash","Ota-ona va o'quvchi uchun alohida mazmun","Natija kontenti: jarayon + isbot; bola tasviri uchun ota-ona roziligi","O'lchov: ko'rishdan tashqari saqlash, murojaat, sinov darsiga yozilish"],"2 haftalik kontent rejani tuzing, har birida vazifa va KPI bo'lsin."],
+["reklama","Performance reklama",["Tuzilma: maqsad, auditoriya, kreativ, qo'nish joyi, ariza","CPL emas, bitta to'lagan o'quvchi narxi hal qiladi","Kreativ testi: bitta o'zgaruvchi, yetarli ma'lumot, oldindan qaror qoidasi","Arzon murojaat sifatsiz bo'lishi mumkin, CRM dan sifat qaytarilishi kerak"],"3 ta kreativ gipoteza va test qarori qoidasini yozing."],
+["filial","Filial va oflayn marketing",["Har filial alohida bozor: yo'lda ketadigan vaqt hal qiladi","Mahalla, davlat maktablari, tadbir, tashqi reklama, ko'cha belgisi","Oflaynni o'lchash: alohida raqam, QR, 'qayerdan eshitdingiz'","Bo'sh o'rin ko'p filialga ko'proq byudjet har doim ham to'g'ri emas: avval sababi"],"Bo'sh filial uchun 30 kunlik mahalliy reja tuzing."]]],
+["Boshqaruv",[
+["jamoa","Marketing jamoasi",["Avval vazifa va natija, keyin lavozim","Ichkarida qoladigan va tashqariga beriladigan ishlar","Suhbatda sinov topshirig'i va bir xil baholash varaqasi","Haftalik 1:1, aniq fikr, ishdan bo'shatishgacha bosqichlar"],"9 filial uchun marketing jamoasi tuzilmasini chizing: kim, natija, KPI."],
+["jarayon","Jarayon va delegatsiya",["Jarayon: kirish, qadam, mas'ul, muddat, sifat mezoni, chiqish","RACI: bitta ish uchun bitta javobgar","Brief yaxshi bo'lmasa, kreativ ham bo'lmaydi","Avval tartib, keyin avtomatlashtirish"],"Kontent ishlab chiqarish jarayonini bir varaqda yozing."],
+["kpi","KPI va dashboard",["CMO paneli 7-9 ko'rsatkichdan oshmaydi","Oldindan ko'rsatuvchi (murojaat, sinov darsi) va natija (to'lov, ketish) ko'rsatkichlar","Har raqamda: ta'rif, manba, egasi, chegara, chora","KPI noto'g'ri qo'yilsa, odam raqamni o'ynaydi"],"Haftalik CMO panelini tuzing: 8 ko'rsatkich, qizil chegara va chora."],
+["budjet","Marketing budjeti",["Pastdan yuqoriga: kerakli o'quvchi × maqsadli CAC","Yuqoridan pastga: daromad ulushi bilan tekshirish","Uch ssenariy: past, asosiy, yuqori","Pul oqimi: xarajat hozir, to'lov keyin; reja va fakt har oy solishtiriladi"],"Bir chorak uchun budjetni 3 ssenariyda tuzing."]]],
+["CMO kursisi",[
+["egasi","Egasi va rahbariyat bilan ishlash",["Pul, xavf va muddat tilida gapirish","Tuzilma: qaror, sabab, raqam, xavf, so'rov","Yomon xabar erta va reja bilan aytiladi","Vakolat chegarasi: qaysi qarorni kim qiladi, yozma kelishiladi"],"Egasi uchun 1 betlik oylik hisobot shablonini tuzing."],
+["atribut","Atributsiya va eksperiment",["Oxirgi bosish butun haqiqatni ko'rsatmaydi","Uch manba birga: reklama kabineti, CRM, o'quvchidan so'rash","Inkrementallik: reklamasiz ham kelarmidi? Filiallar bo'yicha test","Korrelyatsiya sabab emas"],"2 filialda o'tkaziladigan test dizaynini yozing: gipoteza, muddat, qaror qoidasi."],
+["obro","Obro' va inqiroz",["Birinchi soatlar: fakt yig'ish, bitta so'zlovchi, qisqa bayonot","Bola xavfsizligi va shaxsiy ma'lumoti birinchi o'rinda","Salbiy sharhga ochiq javob, yechim yopiq kanalda","Yolg'on natija yoki soxta sharh eng qimmat xato"],"'Natija va'da qilishdi, bo'lmadi' degan ommaviy shikoyatga javob rejasini yozing."],
+["kun90","CMO ning birinchi 90 kuni",["1-30 kun: tinglash, raqam, audit, tez yutuq","31-60: strategiya va ustuvorlik","61-90: jamoa, jarayon, birinchi natija","Kelgan kuni hammasini buzmaslik, lekin 30 kunda bitta ko'rinadigan natija"],"Markaz va maktab uchun 90 kunlik rejangizni yozing. Bu ish suhbatiga olib boradigan hujjat."]]],
+["Kuchaytirish",[
+["trend","Trendlar va AI",["Trend fakt, prognoz va modaga ajratiladi","AI o'quv jarayoni, kontent va call-markazda qayerda pul tejaydi","Yangi vosita: muammo, kichik test, o'lchov, qaror","Yosh auditoriya odatlari taxmin bilan emas, so'rov bilan tekshiriladi"],"Bitta AI vosita uchun 2 haftalik test rejasini yozing.",1],
+["brend","Uzoq muddatli brend",["Brend kelajakdagi talabni, performance bugungi talabni yig'adi","Ikkalasiga budjet ajratiladi; ko'p keltiriladigan 60/40 nisbat o'rtacha mo'ljal, retsept emas","O'lchov: eslash, brend qidiruvi, tavsiya ulushi","Izchillik: belgi, ohang, va'da yillar davomida"],"Yillik brend va performance budjet nisbatini asoslang."],
+["taqdimot","Taqdimot va muzokara",["Birinchi gap xulosa, keyin dalil","Muzokarada pozitsiya emas, manfaat; muqobil variantni oldindan bilish","E'tirozni tinglab, aniqlashtirib, raqam bilan javob berish","Bitta slayd bitta fikr"],"Budjet so'rovini 2 daqiqalik nutq qilib yozing va aytib bering."],
+["shaxs","Qaror, vaqt va shaxsiy samaradorlik",["Qaytarib bo'ladigan qaror tez, qaytarib bo'lmaydigani sekin","Haftaning ko'p vaqti strategiya, odam va raqamga; ijroga emas","Videograf odati: o'zi qilib qo'yish. CMO topshiradi va tekshiradi","Haftalik ko'rib chiqish odati"],"Kelasi hafta taqvimingizni tuzing: 3 ishni topshiring, kimga va qanday nazorat."]]]
+];
+const T={};DASTUR.forEach(([b,ms],bi)=>ms.forEach(m=>T[m[0]]={id:m[0],nom:m[1],pts:m[2],task:m[3],web:m[4],b:bi}));
+T.diag={id:'diag',nom:'Diagnostika',max:8,pts:[],task:''};T.intervyu={id:'intervyu',nom:'Ish suhbati mashqi',max:7,pts:[],task:''};
+const IDS=Object.keys(T).filter(k=>!T[k].max),MODES=['Dars','Keys','Vazifa','Imtihon'],KUN=864e5;
+// ---------- Ko'rsatma
+const KONTEKST=`O'quvchi: marketing agentligi asoschisi, 12 yillik videograf, marketing jamoasi rahbari. Production va kontentni yaxshi biladi. Zaif bo'lishi mumkin: moliya, voronka, boshqaruv. Maqsadi: Samarqanddagi Fast Education o'quv markazi va Oxford International School maktabiga marketing direktori (CMO) bo'lish.
+Ochiq manbalardagi ma'lumot (kompaniyaning o'z e'lonlari, eskirgan bo'lishi mumkin): Fast Education 2005 yilda ochilgan, taxminan 9 filial, 5000+ o'quvchi, 500+ xodim; ingliz tili, IELTS, SAT, matematika, IT. Oxford International School 1-11 sinf, davlat dasturi bilan IELTS, SAT va IT, qabul ochiq. Ikkalasining rahbari bitta odam.
+Ularning narxi, foydasi, budjeti, voronkasi NOMA'LUM. Misolda raqam kerak bo'lsa, "faraz qilaylik" deb ayt. Ichki ma'lumotni bilgandek gapirma.`;
+const XAR={qattiq:"Juda qattiqqo'l, kinoyali, hazilkash ustozsan. Umumiy gapni darrov ushlaysan, jahling chiqadi, lekin odamni emas, javobni tanqid qilasan. So'kinish va haqorat yo'q.",talab:"Talabchan, to'g'ri so'z ustozsan. Xatoni yumshatmaysan, lekin hurmat bilan gapirasan.",yumshoq:"Sabrli, iliq ustozsan. Xatoni aniq aytasan, avval yaxshi tomonini ko'rsatasan."};
+const MOD={
+Dars:"DARS. Birinchi bo'lib amaliy vaziyat ber va qaror so'ra. Javobdan keyin: baho, nima xato yoki to'g'ri, qisqa nazariya, keyin yangi savol. Bir vaqtda bitta savol. Bilish shart bo'lgan bandlarning hammasini ketma-ket qoplaysan. Hammasi qoplansa, Vazifa yoki Imtihonga o'tishni ayt.",
+Keys:"KEYS. Sen ta'lim biznesining o'ylab topilgan, talabchan egasi rolidasan (haqiqiy odam emas). Raqamli murakkab vaziyat ber, o'quvchi CMO sifatida javob beradi. E'tiroz bildir, bosim qil, yangi ma'lumot qo'sh. 4-5 almashuvdan keyin roldan chiqib, qarorlarini xulosa qil.",
+Vazifa:"VAZIFA. O'quvchi amaliy vazifani bajarib yuboradi. Birinchi xabarda vazifani va yaxshi ish mezonlarini qisqa ayt. Ishni ko'rgach: baho, eng muhim 3 kamchilik, har biriga aniq tuzatish. O'zing to'liq bajarib berma, qayta yozdir.",
+Imtihon:"IMTIHON. Yordam va ishora yo'q. Savollar: tushuncha, hisob, vaziyat aralash. Har javobni qattiq va adolatli bahola, bir gapda sababini ayt, keyin keyingi savolni ber."};
+const S0=o=>({chat:{},ball:[],eng:0,sana:0,xato:[],mashq:[],...o});
+let st={},cur='maqsad',mode='Dars',busy=false,ctl=null,sample,dbc,tts,dict,speakOn=true,canSave=false,q=Promise.resolve(),searchOk=false;
+const L=(k,v)=>{try{return v===undefined?localStorage.getItem('cmo-'+k):localStorage.setItem('cmo-'+k,v)}catch{return null}};
+const warn=t=>$('warn').textContent=t||'';
+const D=k=>st[k]??=S0(),chat=()=>D(cur).chat[mode]??=[];
+const save=k=>{if(!canSave)return;const c=JSON.parse(JSON.stringify(D(k)));q=q.then(()=>dbc.doc(k).set(c)).catch(()=>warn('Oxirgi natija saqlanmadi. Internetni tekshiring.'))};
+const exam=()=>mode==='Imtihon'||T[cur].max,maxQ=()=>T[cur].max||5,avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+const prompt=()=>{const t=T[cur],d=D(cur),n=d.ball.length+1;let m;
+ if(cur==='diag')m=`DIAGNOSTIKA. 8 ta savol, har biri navbatdagi yo'nalishdan: ${DASTUR.map((b,i)=>i+1+') '+b[0]).join(', ')}. Savol qisqa vaziyat yoki hisob bo'lsin. Javobni bahola, bir gap izoh ber, o'rgatma, keyingi yo'nalishga o't.`;
+ else if(cur==='intervyu')m="ISH SUHBATI. Sen ta'lim biznesining o'ylab topilgan egasi rolidasan (haqiqiy odam emas) va CMO lavozimiga nomzodni suhbatdan o'tkazyapsan. 7 savol: nega siz (videograf emasmisiz?), birinchi 90 kun, bo'sh filial, budjetni himoya qilish, markazdan maktabga o'tish, qiyin xodim, maosh va KPI. Har javobni egasi ko'zi bilan bahola, bir gapda qayerda ishontira olmaganini ayt, keyingi savolni ber.";
+ else m=`${MOD[mode]}\nMAVZU: ${t.nom} (${DASTUR[t.b][0]} bosqichi).\nBILISH SHART:\n- ${t.pts.join('\n- ')}\nMAVZU VAZIFASI: ${t.task}${d.xato.length?'\nOLDINGI XATOLARI (shularni qayta tekshir): '+d.xato.slice(-6).join(' | '):''}`;
+ if(exam())m+=`\nHozir ${n}-savol navbati, jami ${maxQ()}. ${n>=maxQ()?"Bu oxirgi savol: javobni baholagach yangi savol BERMA, kuchli va zaif tomonini 3 gapda xulosa qil.":`Suhbat endi boshlangan bo'lsa ${n}-savolni ber, javob kelgan bo'lsa baholab, ${n+1}-savolni ber.`}`;
+ return `Sen CMO tayyorlaydigan marketing ustozisan. ${XAR[$('xar').value]}
+${KONTEKST}
+${m}
+QOIDALAR:
+- O'zbek tilida, lotin alifbosida, tabiiy so'zlashuv tilida, "sen" deb gapir. Javobing ovozda o'qiladi: markdown, ro'yxat belgisi, emoji yo'q. 90 so'zdan oshma.
+- Faqat bitta savol bilan tugat (yakuniy xulosada savol yo'q). Hisobni yuborishdan oldin tekshir. Bilmagan faktni o'ylab topma, statistika bo'lsa manbasi yoki "taxminan" deb ayt.
+- "Bilmayman" desa, qisqa tushuntir va osonroq savol ber (imtihonda esa 0 qo'y). Aniqlashtiruvchi savol bersa, baho qo'yma.
+- Bahoni bo'shashtirma: 90+ faqat raqamli, sababli, amaliy javobga; umumiy gap 40 dan past.
+JAVOB FORMATI: birinchi qatorda faqat sarlavha, keyin yangi qatordan gaping:
+[kayfiyat=...; shakl=...; baho=...; xato=...]
+kayfiyat: jahl, norozi, oddiy, kulgi, faxr, yigi. shakl: pill, kitob, lampa, voronka, grafik, bulut, nishon (mavzuga mos). baho: oxirgi javobga 0-100, javob bo'lmasa -. xato: takrorlash kerak bo'lgan bitta aniq xato 12 so'zgacha, bo'lmasa -.`};
+const parse=r=>{const m=r.match(/^\s*\[([^\]]*)\]\s*/);if(!m)return{t:/^\s*\[/.test(r)?'':r.trim(),b:null};
+ const g=k=>(m[1].match(new RegExp(k+'\\s*=\\s*([^;]*)'))||[])[1]?.trim()||'';const b=parseInt(g('baho')),x=g('xato');
+ return{t:r.slice(m[0].length).trim(),k:M[g('kayfiyat')]?g('kayfiyat'):'oddiy',s:S[g('shakl')]?g('shakl'):'pill',b:Number.isFinite(b)?Math.max(0,Math.min(100,b)):null,x:/^[-–—]?$/.test(x)?'':x.slice(0,160)}};
+const speak=t=>{if(!tts||!speakOn||!t)return;tts.speak(t.slice(0,2000),{language:'uz'}).catch(e=>{if(e?.code==='not_granted'){tts=null;$('ovoz').hidden=true}else if(!['busy','cancelled','stopped','viewer_stopped','replaced'].includes(e?.code))warn("Ovoz chiqmadi, matnni o'qing.")})};
+const ask=async(text,first)=>{if(busy||!sample)return;micStop();const c=chat(),d=D(cur),key=cur,md=mode,old=text;
+ if(exam()&&d.ball.length>=maxQ())return;
+ c.push({r:'user',t:first?'[Boshla]':text});busy=true;warn();$('src').replaceChildren();$('inp').value='';L('qoralama','');tts?.stop?.();
+ $('me').textContent=first?'':'Siz: '+text;$('say').textContent='…';show('bulut','oddiy');ui();
+ let h=c.slice(-16);if(h[0].r!=='user')h=h.slice(1);
+ const msgs=[{role:'user',content:prompt()+'\n\nQoidalarni tushungan bo\'lsang, "tayyor" de.'},{role:'assistant',content:'tayyor'},...h.map(m=>({role:m.r,content:(m.h||'')+m.t}))];
+ ctl=new AbortController();let shown=false;
+ try{const web=T[key].web&&md==='Dars'&&searchOk;
+  const r=await sample(msgs,{cache:false,signal:ctl.signal,...(web?{webSearch:true}:{}),onText:({text})=>{const p=parse(text);if(!p.t)return;if(!shown&&p.k){shown=true;show(p.s,p.k)}talk(true);$('say').textContent=p.t}});
+  const p=parse(r.text);if(!p.t)throw{code:'empty'};
+  c.push({r:'assistant',t:p.t,h:(r.text.match(/^\s*\[[^\]]*\]\s*/)||[''])[0]});d.chat[md]=c.slice(-30);
+  if(p.b!==null&&!first){$('me').textContent=`Siz: ${text.length>140?text.slice(0,140)+'…':text}  Baho: ${p.b}`;
+   if(exam()){d.ball.push(p.b);if(d.ball.length>=maxQ())finish(key)}else d.mashq=[...d.mashq,p.b].slice(-10);
+   if(p.x)d.xato=[...d.xato.filter(x=>x!==p.x),p.x].slice(-10)}
+  $('say').textContent=p.t;show(p.s||'pill',p.k||'oddiy');talk(false);
+  (r.sources||[]).filter(s=>/^https?:\/\//.test(s.url)).slice(0,4).forEach(s=>{const a=document.createElement('a');a.href=s.url;a.textContent=s.title||s.url;a.target='_blank';a.rel='noopener';$('src').append(a)});
+  save(key);speak(p.t)
+ }catch(e){c.pop();if(!first){$('inp').value=old}talk(false);show('pill','norozi');const l=c.at(-1);$('say').textContent=l?.t||'Javob kelmadi.';
+  warn({rate_limited:"Claude limiti vaqtincha tugadi. Birozdan keyin qayta yuboring.",not_granted:"Ustoz ishlashi uchun Claude'dan foydalanishga ruxsat bering, keyin qayta urinib ko'ring."}[e?.code]||(ctl.signal.aborted?"To'xtatildi.":"Javob kelmadi, qayta yuboring."))}
+ busy=false;ui()};
+const finish=k=>{const d=D(k),a=avg(d.ball);d.eng=Math.max(d.eng,a);d.oxirgi=a;if(a>=75)d.sana=Date.now();if(k==='diag')d.yon=[...d.ball];
+ $('me').textContent=T[k].max?`Natija: 100 dan ${a}`:a>=75?`Imtihon: ${a} ball. Mavzu yopildi.`:`Imtihon: ${a} ball. 75 kerak, xatolarni takrorlang.`};
+const passed=k=>D(k).eng>=75,due=k=>passed(k)&&Date.now()-D(k).sana>14*KUN;
+const nextT=()=>{const o=IDS.filter(k=>!passed(k)),y=D('diag').yon;if(!o.length)return IDS.find(due)||'intervyu';if(y)return o.slice().sort((a,b)=>(y[T[a].b]<60?0:1)-(y[T[b].b]<60?0:1))[0];return o[0]};
+const open=(k,m)=>{if(busy)return;micStop();tts?.stop?.();cur=k;mode=T[k].max?'Imtihon':m||mode;L('joy',k+'|'+mode);warn();$('src').replaceChildren();const c=chat(),l=c.at(-1);
+ $('me').textContent='';$('say').textContent=l?l.t:k==='diag'?"8 ta savol beraman, har yo'nalishdan bittadan. Bilmasang, \"bilmayman\" de: qayerdan boshlashni shundan topamiz.":k==='intervyu'?"Men ta'lim biznesi egasiman, sen CMO bo'lmoqchisan. 7 ta savolim bor. Ishontir meni.":{Dars:"Vaziyat beraman, qaror qilasan. Tayyormisan?",Keys:"Men biznes egasi bo'laman, sen CMO. Bosim bo'ladi.",Vazifa:T[k].task,Imtihon:"5 ta savol, yordam yo'q. 75 balldan past bo'lsa, mavzu yopilmaydi."}[mode];
+ show(l?'pill':mode==='Imtihon'?'nishon':mode==='Keys'?'voronka':'kitob',mode==='Imtihon'?'norozi':'oddiy');talk(false);ui();list()};
+const ui=()=>{const t=T[cur],d=D(cur),c=chat(),done=exam()&&d.ball.length>=maxQ();
+ $('topic').textContent=t.nom+(exam()&&c.length&&!done?` (${Math.min(d.ball.length+1,maxQ())}/${maxQ()}-savol)`:'');$('tabs').hidden=!!t.max;[...$('tabs').children].forEach(b=>{b.setAttribute('aria-pressed',b.textContent===mode);b.disabled=busy});
+ $('acts').hidden=!!c.length&&!done;$('start').disabled=busy||!sample;$('start').textContent=done?'Qayta topshirish':'Boshlash';$('form').hidden=!c.length||done;$('send').textContent=busy?"To'xtatish":'Yuborish';$('mic').disabled=busy;
+ $('konsp').hidden=!!t.max||mode==='Imtihon';$('pts').replaceChildren(...t.pts.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));$('task').textContent='Vazifa: '+t.task;$('errs').textContent=d.xato.length?'Takrorlash kerak: '+d.xato.join('; '):'';
+ $('log').replaceChildren(...c.filter(m=>m.t!=='[Boshla]').map(m=>{const p=document.createElement('p');if(m.r==='user')p.className='u';p.textContent=(m.r==='user'?'Siz: ':'')+m.t;return p}));$('reset').hidden=!c.length;$('reset').disabled=busy;if(!busy)list()};
+const list=()=>{const n=IDS.filter(passed).length;$('bar').firstChild.style.width=n/IDS.length*100+'%';$('stat').textContent=`${IDS.length} mavzudan ${n} tasi yopildi`;
+ const k=nextT();$('next').textContent='Keyingi: '+T[k].nom;$('next').onclick=()=>{open(k,'Dars');scrollTo({top:0})};const g=D('diag'),i=D('intervyu');
+ $('diag').textContent=g.oxirgi!=null?`Diagnostika: ${g.oxirgi} ball`:'Darajamni aniqlash, 8 savol';$('int').textContent=i.oxirgi!=null?`Ish suhbati mashqi: ${i.oxirgi} ball`:'Ish suhbati mashqi, 7 savol';
+ const op=new Set([...$('list').children].filter(x=>x.open).map(x=>x.dataset.i));const first=!$('list').children.length;
+ $('list').replaceChildren(...DASTUR.map(([b,ms],bi)=>{const e=document.createElement('details');e.dataset.i=bi;e.open=op.has(''+bi)||(first&&T[cur].b===bi);const s=document.createElement('summary');s.textContent=b;const c=document.createElement('span');c.textContent=ms.filter(m=>passed(m[0])).length+'/'+ms.length;s.append(c);e.append(s);
+  ms.forEach(m=>{const d=D(m[0]),x=document.createElement('button');x.type='button';x.disabled=busy;x.append(m[1]);x.setAttribute('aria-current',m[0]===cur);const v=d.eng||(d.mashq.length?avg(d.mashq):0);if(v){const z=document.createElement('b');z.textContent=due(m[0])?'takrorlash':d.eng?d.eng:'mashq '+v;x.append(z);x.className=passed(m[0])&&!due(m[0])?'ok':'mid'}x.onclick=()=>{open(m[0]);scrollTo({top:0})};e.append(x)});return e}))};
+// ---------- Mikrofon
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition;let rec=null,srBad=!SR,dOn=false,base='';
+const micUI=()=>{const on=!!rec||dOn;$('mic').hidden=srBad&&!dict;$('mic').classList.toggle('on',on);$('mic').textContent=on?'Tugatdim':'Gapirish';$('mic').setAttribute('aria-pressed',on)};
+const put=t=>{$('inp').value=(base?base+' ':'')+t.trim()};
+const micStop=()=>{if(rec){const r=rec;rec=null;r.onresult=r.onend=null;r.stop()}if(dOn){dOn=false;dict.stop().catch(()=>{})}micUI()};
+const send=()=>{const t=$('inp').value.trim();if(t)ask(t)};
+$('mic').onclick=()=>{if(busy)return;if(rec){const r=rec;r.fin=true;r.stop();return}
+ if(dOn){dOn=false;dict.stop().catch(()=>{}).then(()=>{micUI();send()});return}
+ tts?.stop?.();base=$('inp').value.trim();warn();
+ if(!srBad){const r=new SR();r.lang=$('til').value;r.continuous=true;r.interimResults=true;r.onresult=e=>put([...e.results].map(x=>x[0].transcript).join(' '));
+  r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){srBad=true;warn(dict?"Mikrofonning ikkinchi usuli yoqildi, yana bosing.":"Bu yerda mikrofon ishlamadi. Chrome brauzerida oching yoki telefon klaviaturasidagi mikrofonni bosing.")}};
+  r.onend=()=>{const f=r.fin;rec=null;micUI();if(f)send()};rec=r;try{r.start()}catch{rec=null}}
+ else if(dict){dOn=true;dict.start().catch(()=>{dOn=false;warn("Mikrofonga ruxsat berilmadi. Matn bilan javob bering.");micUI()})}
+ micUI()};
+$('form').onsubmit=e=>{e.preventDefault();busy?ctl?.abort():send()};
+$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!busy)send()}};
+$('inp').oninput=()=>L('qoralama',$('inp').value);
+const clear=()=>{D(cur).chat[mode]=[];if(exam())D(cur).ball=[]};
+$('start').onclick=()=>{clear();ask('',true)};$('reset').onclick=()=>{clear();save(cur);open(cur,mode)};
+$('diag').onclick=()=>{open('diag');scrollTo({top:0})};$('int').onclick=()=>{open('intervyu');scrollTo({top:0})};
+MODES.forEach(m=>{const b=document.createElement('button');b.type='button';b.textContent=m;b.onclick=()=>open(cur,m);$('tabs').append(b)});
+$('xar').value=L('xar')||'qattiq';$('til').value=L('til')||'uz-UZ';$('xar').onchange=()=>L('xar',$('xar').value);$('til').onchange=()=>L('til',$('til').value);
+speakOn=L('ovoz')!=='0';const ov=()=>{$('ovoz').textContent=speakOn?'Ovoz: bor':"Ovoz: yo'q";$('ovoz').setAttribute('aria-pressed',speakOn)};ov();$('ovoz').onclick=()=>{speakOn=!speakOn;L('ovoz',speakOn?1:0);if(!speakOn)tts?.stop?.();else speak(chat().at(-1)?.t);ov()};
+// ---------- Yuklash
+const use=n=>self.claude?.use?Promise.resolve(claude.use(n)).catch(()=>null):Promise.resolve(null);
+const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('vaqt')),ms))]);
+show('kitob','oddiy');talk(false);micUI();list();
+use('tts').then(t=>{if(!t)return;tts=t;$('ovoz').hidden=false;t.onState(s=>{if(!busy)talk(s.state==='speaking')})});
+use('dictation').then(d=>{if(!d)return;dict=d;let f='';d.onFinal(({text})=>{f+=' '+text;put(f)});d.onPartial(({text})=>put(f+' '+text));d.onState(({state})=>{if(state==='listening')f='';else if(dOn){dOn=false;micUI()}});micUI()});
+(async()=>{let ok=false;const sp=use('sample');
+ try{const[db,user]=await lim(Promise.all([use('db'),use('user')]),12000);const id=await user?.id();if(db&&id){const c=db.collection('data/users/'+id);let s=await lim(c.get(),10000);if(s.metadata?.fromCache){await new Promise(r=>setTimeout(r,2500));s=await lim(c.get(),10000)}
+  s.docs.forEach(x=>{if(T[x.id])st[x.id]=S0(JSON.parse(JSON.stringify(x.data())))});dbc=c;ok=canSave=!s.metadata?.fromCache}}catch{}
+ const[k,m]=(L('joy')||'').split('|');open(T[k]?k:'diag',MODES.includes(m)?m:'Dars');$('inp').value=L('qoralama')||'';
+ if(!ok)warn("Natijalar bu safar saqlanmaydi: ma'lumotlar bazasi ochilmadi. Sahifani yangilab ko'ring.");
+ sample=await sp;if(sample){try{searchOk=!!(await sample.limits()).webSearch}catch{}ui()}else{warn("AI ustoz faqat claude.ai ichida, hisobingizga kirganingizda ishlaydi. Konspektlarni o'qish mumkin.")}
+})();
+}</script></body></html>
