@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8">
 <title>Ustoz</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Shaxsiy AI ustoz ilovasi. O'quvchi mavzu ochadi, o'z matni yoki kitobini (PDF, Word, TXT) qo'shadi va ustoz bilan suhbatda o'rganadi: tushuntirish, misol, sinov savollari, ovozli o'qish. Tayyor kurs yo'q, ilova bo'sh ochiladi. Ko'k fonda ko'zoynakli qizil multfilm ustoz va oq suhbat oynasi. AI tutor, study chat.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
@@ -89,7 +90,8 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700
 <p id="xabar" role="status" hidden></p>
 <div class="sarl"><h2>Mavzularim</h2><button id="bqosh" type="button" hidden>Mavzu qo'shish</button></div>
 <div id="bosh"><p id="bosht">Yuklanmoqda…</p><button id="bqosh2" class="go" type="button" hidden>Birinchi mavzuni qo'shish</button></div>
-<ul id="mlar"></ul></div></main>
+<ul id="mlar"></ul>
+<button id="bgpt" type="button" style="justify-self:start">ChatGPT'dan bilim olish</button></div></main>
 
 <main id="suh" class="ekran" hidden>
 <div class="ich" id="tepa"><button id="orq" class="ib" type="button" aria-label="Orqaga"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="snom"></h2><small id="smanba"></small></div>
@@ -106,12 +108,22 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700
 <p id="mx" role="status" hidden></p>
 <div class="qator"><button id="moch" class="txt" type="button">O'chirish</button><button id="mbek" type="button">Bekor qilish</button><button id="msaq" class="go">Saqlash</button></div></form></dialog>
 
+<dialog id="dg" aria-labelledby="dgh"><form id="fg"><h2 id="dgh">ChatGPT'dan bilim olish</h2>
+<div><p style="font-weight:700">1. So'rovni nusxalang</p><p>Uni kitoblaringiz turgan ChatGPT suhbati yoki loyihasiga joylang.</p><button id="gnus" class="go" type="button" style="margin-top:8px">So'rovni nusxalash</button><textarea id="gsor" rows="4" readonly hidden aria-label="ChatGPT uchun so'rov" style="margin-top:8px"></textarea></div>
+<div><p style="font-weight:700">2. ChatGPT bergan faylni oling</p><p>U sizga <b>bilim.json</b> faylini tayyorlaydi. Yuklab oling.</p></div>
+<label class="fayl">3. bilim.json faylini tanlash<small>Mavzular o'zi ochiladi</small><input id="gf" type="file" accept=".json,.js,.txt,application/json"></label>
+<label>Fayl bermasa, javob matnini shu yerga qo'ying<textarea id="gt" rows="3"></textarea></label>
+<p id="gx" role="status" hidden></p>
+<div class="qator"><button id="gbek" type="button">Yopish</button><button id="gsaq" class="go">Bilimni qo'shish</button></div></form></dialog>
+
 <dialog id="ds" aria-labelledby="dsh"><form method="dialog"><h2 id="dsh">Sozlamalar</h2>
 <fieldset><legend>Ustozning fe'li</legend><div class="tan"><label><input type="radio" name="fel" value="mehr">Mehribon</label><label><input type="radio" name="fel" value="hazil">Hazilkash</label><label><input type="radio" name="fel" value="qatt">Qattiqqo'l</label></div></fieldset>
+<div id="kbox" hidden><label>Ustoz kaliti<input id="kalit" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini yoki OpenAI kaliti"></label><p id="kx" role="status" style="font-weight:500;font-size:15px;color:var(--soft);margin-top:6px"></p><p style="font-size:15px;margin-top:6px"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:inherit">Gemini kalitini olish</a> yoki <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" style="color:inherit">OpenAI kalitini olish</a></p></div>
 <label class="bel"><input id="faqat" type="checkbox">Faqat men qo'shgan bilimdan o'rgatsin</label>
 <label class="bel"><input id="ovoz" type="checkbox">Javobni ovoz chiqarib o'qisin</label>
 <div class="qator"><button class="go">Tayyor</button></div></form></dialog>
 
+<script src="bilim.js"></script>
 <script>{
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const lim=(p,ms=20000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
@@ -153,7 +165,7 @@ FORMAT: birinchi qatorda faqat [kayfiyat=oddiy|kulgi|jahl|gam; qism=N], keyingi 
 // Xizmat qatori birinchi qatorda bo'lmasa ham olib tashlanadi, chala kelganida ko'rsatilmaydi
 const ajrat=r=>{const m=r.match(/\[[^\]\n]*kayfiyat[^\]\n]*\]/i),g=k=>(m?.[0].match(new RegExp(k+'\\s*=\\s*(\\w+)','i'))||[])[1]||'',k=g('kayfiyat').toLowerCase();
  const t=(m?r.replace(m[0],''):r.replace(/(^|\n)\s*\[(k[^\]\n]*)?$/i,'')).replace(/\*\*/g,'').replace(/^#{1,6}\s+/gm,'').replace(/\n{3,}/g,'\n\n').trim();return{t,k:['oddiy','kulgi','jahl','gam'].includes(k)?k:'oddiy',q:+g('qism')||0}};
-const XT={rate_limited:"Claude limiti vaqtincha tugadi. Birozdan keyin qayta yuboring.",not_granted:"Ustoz ishlashi uchun Claude'ga ruxsat kerak. Sahifani yangilab, ruxsat bering.",sampling_disabled:"Bu akkauntda Claude ishlamayapti.",session_expired:"Claude'ga qayta kiring.",refused:"Ustoz bu savolga javob bera olmadi. Boshqacha so'rang.",prompt_too_large:"Matn juda uzun. Qisqartirib yuboring."};
+const XT={rate_limited:"Ustoz limiti vaqtincha tugadi. Birozdan keyin qayta yuboring.",kalit_yoq:"Avval sozlamalarda ustoz kalitini qo'ying.",kalit:"Ustoz kaliti noto'g'ri. Sozlamalardan qayta qo'ying.",tarmoq:"Ulanib bo'lmadi. Internetni va sozlamalardagi kalitni tekshiring.",not_granted:"Ustoz ishlashi uchun Claude'ga ruxsat kerak. Sahifani yangilab, ruxsat bering.",sampling_disabled:"Bu akkauntda Claude ishlamayapti.",session_expired:"Claude'ga qayta kiring.",refused:"Ustoz bu savolga javob bera olmadi. Boshqacha so'rang.",prompt_too_large:"Matn juda uzun. Qisqartirib yuboring."};
 const saqS=async k=>{if(!yoz)return;const c=S[k];if(c.w){c.y=1;return}c.w=1;try{do{c.y=0;await lim(col('suhbat').doc(k).set({x:c.x.slice(-60).map(m=>({...m})),p:c.p||0}))}while(c.y)}catch{xat="Suhbat saqlanmadi. Internetni tekshiring.";if(cur===k)xatUI()}finally{c.w=0}};
 const xatUI=()=>{$('xato').hidden=!xat;$('xato').textContent=xat};
 const yubor=async t=>{t=t.trim();if(!t||band)return;const k=cur,c=S[k];jim();micStop();xat='';
@@ -163,7 +175,7 @@ const yubor=async t=>{t=t.trim();if(!t||band)return;const k=cur,c=S[k];jim();mic
  const tur=c.x.slice(i).map(m=>({role:m.r==='m'?'user':'assistant',content:m.t}));let ok=false;
  try{const r=await sample([{role:'user',content:b.t},...tur],{cache:false,signal:ctl.signal,onText:({text})=>{const a=ajrat(text);if(a.t&&cur===k){const o=$('oqim'),tub=o.scrollHeight-o.scrollTop-o.clientHeight<90;bub.className='u';bub.textContent=a.t;if(tub)o.scrollTop=o.scrollHeight}}});
   const a=ajrat(r.text);if(!a.t)throw{code:'empty_completion'};c.x.push({r:'u',t:a.t,k:a.k});if(b.m&&a.q>0&&a.q<=b.jami)c.p=a.q-1;ok=a;if(r.truncated)xat="Javob uzilib qoldi. \"Davom et\"ni bosing."}
- catch(e){const a=e?.text&&ajrat(e.text);if(a&&a.t){c.x.push({r:'u',t:a.t,k:a.k});if(e.code!=='cancelled')xat="Javob oxirigacha kelmadi."}else{c.x.pop();const q=$('q2');if(cur===k&&!q.value){q.value=t;boy(q)}if(e?.code!=='cancelled')xat=XT[e?.code]||"Javob kelmadi. Qayta yuboring."}}
+ catch(e){const a=e?.text&&ajrat(e.text);if(a&&a.t){c.x.push({r:'u',t:a.t,k:a.k});if(e.code!=='cancelled')xat="Javob oxirigacha kelmadi."}else{c.x.pop();const q=$('q2');if(cur===k&&!q.value){q.value=t;boy(q)}if(e?.code!=='cancelled')xat=XT[e?.code]||"Javob kelmadi. Qayta yuboring.";if(e?.code==='kalit_yoq'||e?.code==='kalit'){sUI();kUI(xat);$('ds').showModal()}}}
  band=false;ctl=null;if(cur===k){chiz();if(ok&&soz.ovoz)gapir(ok.t)}saqS(k)};
 
 // ---------- Ovoz
@@ -208,22 +220,54 @@ let mish=false;const qulf=v=>{mish=v;['msaq','mbek','moch','mf'].forEach(i=>$(i)
 $('mf').onchange=async()=>{const q=qor,x=[];qulf(true);for(const f of[...$('mf').files]){mxab(`${f.name} o'qilmoqda…`);try{const t=(await oqi(f)).replace(/\r/g,'').replace(/\u0000/g,'').trim();if(t.length<20)x.push(`${f.name}: ichida matn topilmadi. Skaner qilingan rasm bo'lsa, o'qib bo'lmaydi.`);else{q.src.push({id:nid(),n:f.name.replace(/\.\w+$/,'').slice(0,120),c:t.length,t});if(!$('mn').value.trim())$('mn').value=f.name.replace(/\.\w+$/,'').slice(0,90)}}catch(e){x.push(e?.code==='tur'?`${f.name}: bu tur ochilmaydi. PDF, .docx, TXT yoki MD tanlang.`:e?.name==='PasswordException'?`${f.name}: parol bilan yopilgan.`:`${f.name}: o'qib bo'lmadi.`)}}
  $('mf').value='';qulf(false);mxab(x.join(' '),1);mUI()};
 const DOC=60000;
+const saqM=async(q,xabar)=>{const eski=M.find(m=>m.id===q.id),yangi=q.src.filter(s=>s.t!=null),m={id:q.id,n:q.n,at:eski?.at||Date.now(),src:q.src.map(({id,n,c})=>({id,n,c}))};
+ if(yoz){const jami=yangi.reduce((a,s)=>a+Math.ceil(s.t.length/DOC),0);let i=0;for(const s of yangi)for(let j=0;j*DOC<s.t.length;j++){xabar(`Saqlanmoqda: ${Math.round(i/jami*100)}%`);await lim(col('bilim').doc(`${s.id}-${String(j).padStart(4,'0')}`).set({s:s.id,j,t:s.t.slice(j*DOC,(j+1)*DOC)}));i++}
+  await lim(col('mavzu').doc(q.id).set({n:m.n,at:m.at,src:m.src}))}
+ yangi.forEach(s=>B[s.id]=s.t);if(eski){const ket=eski.src.filter(s=>!m.src.some(z=>z.id===s.id));M[M.indexOf(eski)]=m;tozala(ket);if(ket.length&&S[m.id]){S[m.id].p=0;saqS(m.id)}}else M.unshift(m);return m};
 $('fm').onsubmit=async e=>{e.preventDefault();if(mish)return;const n=$('mn').value.trim(),t=$('mt').value.trim();if(!n){mxab('Mavzuga nom bering.',1);$('mn').focus();return}
  if(t){qor.src.push({id:nid(),n:t.split('\n')[0].slice(0,60),c:t.length,t});$('mt').value='';mUI()}
- const q=qor,eski=M.find(m=>m.id===q.id),yangi=q.src.filter(s=>s.t!=null);qulf(true);
- try{if(yoz){const jami=yangi.reduce((a,s)=>a+Math.ceil(s.t.length/DOC),0);let i=0;for(const s of yangi)for(let j=0;j*DOC<s.t.length;j++){mxab(`Saqlanmoqda: ${Math.round(i/jami*100)}%`);await lim(col('bilim').doc(`${s.id}-${String(j).padStart(4,'0')}`).set({s:s.id,j,t:s.t.slice(j*DOC,(j+1)*DOC)}));i++}
-   await lim(col('mavzu').doc(q.id).set({n,at:eski?.at||Date.now(),src:q.src.map(({id,n,c})=>({id,n,c}))}))}
-  yangi.forEach(s=>B[s.id]=s.t);const m={id:q.id,n,at:eski?.at||Date.now(),src:q.src.map(({id,n,c})=>({id,n,c}))};if(eski){const ket=eski.src.filter(s=>!m.src.some(z=>z.id===s.id));M[M.indexOf(eski)]=m;tozala(ket);if(ket.length&&S[m.id]){S[m.id].p=0;saqS(m.id)}}else M.unshift(m);
+ const q={...qor,n},eski=M.find(m=>m.id===q.id);qulf(true);
+ try{const m=await saqM(q,mxab);
   $('dm').close();if(cur)chiz();else if(eski)ruy();else och(m.id)}
  catch(e){mxab(e?.code==='quota_exceeded'?"Joy tugadi. Keraksiz mavzuni o'chirib, qayta saqlang.":"Saqlanmadi. Internetni tekshirib, yana bosing.",1)}finally{qulf(false)}};
 const tozala=async l=>{for(const s of l){if(yoz)for(let j=0;j*DOC<s.c;j++)await lim(col('bilim').doc(`${s.id}-${String(j).padStart(4,'0')}`).delete()).catch(()=>{});delete B[s.id];delete kesh[s.id]}};
 $('moch').onclick=()=>tasdiq($('moch'),"O'chirish",async()=>{const m=M.find(m=>m.id===qor.id);qulf(true);try{if(yoz)await lim(col('mavzu').doc(m.id).delete());M=M.filter(z=>z!==m);delete S[m.id];if(yoz)lim(col('suhbat').doc(m.id).delete()).catch(()=>{});tozala(m.src);$('dm').close();uy()}catch{mxab("O'chirilmadi. Qayta urinib ko'ring.",1)}finally{qulf(false)}});
+
+// ---------- ChatGPT'dan bilim: {"mavzular":[{"nom","bilimlar":[{"nom","manba","matn"}]}]}
+const SOROV=`Menga shaxsiy o'quv ilovam uchun bitta fayl tayyorla: bilim.json.
+
+NIMA QILASAN
+1. Men yuklagan barcha kitob, konspekt va bilimlarni ko'rib chiq. Avval mavzular ro'yxatini tuzib ko'rsat, men "ha" desam davom et.
+2. Har mavzu uchun batafsil o'quv matni yoz: tushunchalar, usullar, formulalar, misollar, ko'p uchraydigan xatolar, mashqlar. Mavzuni kerakli miqdorda bilimlarga bo'l, har biri 700-1500 so'z.
+3. Kitobdan so'zma-so'z ko'chirma, o'z so'zing bilan tushuntir. O'zbek tilida, lotin alifbosida.
+4. "manba"ga kitob, muallif va bobni yoz. Materiallarimda yo'q narsani qo'shsang, manbaga "ChatGPT umumiy bilimi" deb yoz. Kitob, iqtibos yoki statistikani o'ylab topma.
+5. Hammasi bitta javobga sig'masa, qismlab yoz va oxirida bitta faylga yig'.
+
+FAYL SHAKLI (aynan shunday, kalit nomlarini o'zgartirma)
+{"mavzular":[{"nom":"Mavzu nomi","bilimlar":[{"nom":"Bilim nomi","manba":"Kitob, muallif, bob","matn":"To'liq matn"}]}]}
+
+Faylni Python'da json.dump(..., ensure_ascii=False) bilan yarat, json.load bilan tekshir va menga yuklab olish havolasini ber.`;
+const gxab=(t,x)=>{$('gx').hidden=!t;$('gx').textContent=t;$('gx').style.color=x?'var(--red)':''};
+const jsonOqi=x=>{x=x.replace(/^\uFEFF/,'');for(const [a,b] of [['{','}'],['[',']']]){const i=x.indexOf(a),j=x.lastIndexOf(b);if(i>=0&&j>i)try{return JSON.parse(x.slice(i,j+1))}catch{}}return null};
+const bilimOl=async(d,xabar)=>{const l=Array.isArray(d)?d:d?.mavzular,ishl=v=>typeof v==='string'?v.trim():'';if(!Array.isArray(l))throw{code:'shakl'};let nm=0,nb=0;
+ for(const z of l){const n=ishl(z?.nom).slice(0,90);if(!n)continue;const kel=(Array.isArray(z.bilimlar)?z.bilimlar:[z]).map(k=>{const mb=ishl(k?.manba),t=ishl(k?.matn);return{n:(ishl(k?.nom)||n).slice(0,120),t:t&&mb?`Manba: ${mb}\n\n${t}`:t}}).filter(k=>k.t);if(!kel.length)continue;
+  const eski=M.find(m=>m.n.toLowerCase()===n.toLowerCase()),src=eski?[...eski.src]:[];let oz=0;
+  for(const k of kel){const i=src.findIndex(s=>s.n===k.n&&s.t==null),y={id:nid(),n:k.n,c:k.t.length,t:k.t};if(i>=0){if(B[src[i].id]===k.t)continue;src[i]=y}else src.push(y);oz++}
+  if(oz){await saqM({id:eski?.id||nid(),n,src},()=>xabar(`${n} saqlanmoqda…`));nm++;nb+=oz}}
+ return{nm,nb}};
+const XG={shakl:"Fayl shakli to'g'ri kelmadi. ChatGPT'ga \"bilim.json shaklini so'rovdagidek qil\" deb yozing.",quota_exceeded:"Joy tugadi. Keraksiz mavzuni o'chirib, qayta urinib ko'ring."};
+$('bgpt').onclick=()=>{gxab('');$('gf').value='';$('gsor').hidden=true;$('dg').showModal()};$('gbek').onclick=()=>$('dg').close();
+$('gnus').onclick=async()=>{try{await navigator.clipboard.writeText(SOROV);$('gnus').textContent='Nusxalandi';setTimeout(()=>$('gnus').textContent="So'rovni nusxalash",2500)}catch{$('gsor').value=SOROV;$('gsor').hidden=false;$('gsor').select();gxab("Matn belgilandi, qo'lda nusxalang.")}};
+let gband=false;const gol=async x=>{if(gband)return;if(!x.trim()){gxab("Avval bilim.json faylini tanlang yoki matnni qo'ying.",1);return}gband=true;$('gsaq').disabled=$('gbek').disabled=true;
+ try{const r=await bilimOl(jsonOqi(x),gxab);$('gt').value='';gxab(r.nb?`Tayyor: ${r.nm} ta mavzuga ${r.nb} ta bilim qo'shildi.`:"Yangi bilim topilmadi: fayl bo'sh yoki hammasi allaqachon qo'shilgan.",!r.nb)}
+ catch(e){gxab(XG[e?.code]||"To'liq saqlanmadi. Qayta urinib ko'ring, saqlanganlari takrorlanmaydi.",1)}finally{gband=false;$('gsaq').disabled=$('gbek').disabled=false;$('gf').value='';ruy()}};
+$('gf').onchange=async()=>{const f=$('gf').files[0];if(f)try{gol(await f.text())}catch{gxab("Faylni o'qib bo'lmadi.",1)}};$('fg').onsubmit=e=>{e.preventDefault();gol($('gt').value)};$('dg').addEventListener('cancel',e=>{if(gband)e.preventDefault()});
 $('mbek').onclick=()=>$('dm').close();$('dm').addEventListener('cancel',e=>{if(mish)e.preventDefault()});
 
 // ---------- Sozlama va tugmalar
 const sUI=()=>{document.querySelectorAll('[name=fel]').forEach(r=>r.checked=r.value===soz.fel);$('faqat').checked=soz.faqat;$('ovoz').checked=soz.ovoz;$('bovoz').setAttribute('aria-pressed',soz.ovoz);$('ovon').toggleAttribute('hidden',!soz.ovoz);$('ovoff').toggleAttribute('hidden',soz.ovoz)};
 let sw=Promise.resolve();const sSaq=()=>{sUI();const d={...soz};if(yoz)sw=sw.then(()=>lim(col('sozlama').doc('asosiy').set(d))).catch(()=>{})};
-$('bsoz').onclick=()=>{sUI();$('ds').showModal()};$('ds').onchange=()=>{soz={fel:document.querySelector('[name=fel]:checked').value,faqat:$('faqat').checked,ovoz:$('ovoz').checked};sSaq()};
+$('bsoz').onclick=()=>{sUI();kUI();$('ds').showModal()};$('ds').onchange=()=>{soz={...soz,fel:document.querySelector('[name=fel]:checked').value,faqat:$('faqat').checked,ovoz:$('ovoz').checked};sSaq()};
 $('bovoz').onclick=()=>{soz.ovoz=!soz.ovoz;if(!soz.ovoz)jim();sSaq()};
 $('bqosh').onclick=$('bqosh2').onclick=()=>tahrir();$('orq').onclick=uy;$('erkin').onclick=()=>och('umumiy');
 $('byan').onclick=()=>tasdiq($('byan'),'Yangidan',()=>{jim();S[cur].x=[];S[cur].p=0;saqS(cur);chiz()});
@@ -233,7 +277,27 @@ $('f2').onsubmit=e=>{e.preventDefault();if(band){ctl?.abort();return}const t=$('
 $('mic').onclick=()=>{if(tingl)return micStop();jim();asos=$('q2').value;tingl=true;micUI();dict.start().catch(e=>{tingl=false;if(e?.code==='not_granted')dict=null;micUI()})};
 
 // ---------- Yuklash
-const use=n=>self.claude?.use?self.claude.use(n).catch(()=>null):Promise.resolve(null);
+// Claude ichida: Claude xizmatlari. Tashqarida: shu qurilmadagi IndexedDB va foydalanuvchining o'z AI kaliti.
+const ICH=!!self.claude?.use;
+const LS={g:k=>{try{return localStorage.getItem(k)||''}catch{return''}},s:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+const AI=k=>k.startsWith('sk-')?{n:'OpenAI',u:'https://api.openai.com/v1',m:'gpt-6.1-terra'}:{n:'Gemini',u:'https://generativelanguage.googleapis.com/v1beta/openai',m:'gemini-3.8-flash'};
+const tarmoq=async(yol,k,o={})=>{const a=AI(k);let r;try{r=await fetch(a.u+yol,{...o,headers:{authorization:'Bearer '+k,'content-type':'application/json'}})}catch(e){throw{code:e?.name==='AbortError'?'cancelled':'tarmoq'}}
+ if(!r.ok){const t=(await r.text().catch(()=>'')).toLowerCase();throw{code:r.status===429?'rate_limited':r.status===401||r.status===403||t.includes('api key')||t.includes('api_key')?'kalit':r.status===404?'model':'upstream_error'}}return r};
+const modelTop=async k=>{const l=(await(await tarmoq('/models',k)).json()).data.map(x=>x.id.replace(/^models\//,'')),a=AI(k),y=a.n==='OpenAI'?/^gpt-[\d.]+(-(terra|sol|luna|mini))?$/:/^gemini-[\d.]+-flash$/;return l.includes(a.m)?a.m:l.filter(x=>y.test(x)).sort((a,b)=>b.localeCompare(a,'en',{numeric:true}))[0]||a.m};
+const tashAI=async(ms,{signal,onText})=>{const k=LS.g('ustoz-kalit');if(!k)throw{code:'kalit_yoq'};const so=m=>tarmoq('/chat/completions',k,{method:'POST',signal,body:JSON.stringify({model:m,stream:true,messages:ms})});
+ let r,m=LS.g('ustoz-model')||AI(k).m;try{r=await so(m)}catch(e){if(e.code!=='model')throw e;m=await modelTop(k);LS.s('ustoz-model',m);r=await so(m)}
+ const rd=r.body.getReader(),dc=new TextDecoder;let b='',t='',uz=false;try{for(;;){const{done,value}=await rd.read();if(done)break;b+=dc.decode(value,{stream:true});const q=b.split('\n');b=q.pop();for(const x of q){if(!x.startsWith('data:'))continue;const d=x.slice(5).trim();if(!d||d==='[DONE]')continue;let j;try{j=JSON.parse(d)}catch{continue}if(j.error)throw{code:'upstream_error'};const c=j.choices?.[0],y=c?.delta?.content;if(c?.finish_reason==='length')uz=true;if(y){t+=y;onText({text:t})}}}}
+ catch(e){throw{code:signal.aborted?'cancelled':e.code||'upstream_error',text:t||undefined}}
+ if(!t)throw{code:'empty_completion'};return{text:t,truncated:uz}};
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('ustoz',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>r(q.result);q.onerror=j});
+const tashDB=async()=>{const d=await idb(),t=(w,f)=>new Promise((r,j)=>{const x=d.transaction('d',w?'readwrite':'readonly'),q=f(x.objectStore('d'));x.oncomplete=()=>r(q.result);x.onerror=x.onabort=()=>j({code:x.error?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'})});navigator.storage?.persist?.().catch(()=>{});
+ return{collection:p=>({get:async()=>{const g=IDBKeyRange.bound(p+'/',p+'/\uffff'),[k,v]=await Promise.all([t(0,s=>s.getAllKeys(g)),t(0,s=>s.getAll(g))]);return{docs:k.map((x,i)=>({id:x.slice(p.length+1),data:()=>v[i]})),metadata:{fromCache:false}}},doc:i=>({set:v=>t(1,s=>s.put(v,p+'/'+i)),delete:()=>t(1,s=>s.delete(p+'/'+i))})})}};
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition,tashMic=()=>{let r,f={};return{start:()=>new Promise((ok,no)=>{r=new SR;r.lang='uz-UZ';r.interimResults=true;r.onstart=ok;r.onerror=e=>no({code:e.error==='not-allowed'?'not_granted':e.error});r.onend=()=>f.s?.({state:'idle'});r.onresult=e=>{const x=e.results[e.results.length-1];(x.isFinal?f.f:f.p)?.({text:x[0].transcript})};r.start()}),stop:async()=>r?.stop(),onPartial:x=>f.p=x,onFinal:x=>f.f=x,onState:x=>f.s=x}};
+const TASH={sample:async()=>tashAI,db:tashDB,user:async()=>({id:async()=>'men'}),tts:async()=>null,dictation:async()=>SR?tashMic():null};
+const use=n=>(ICH?self.claude.use(n):TASH[n]()).catch(()=>null);
+const kUI=t=>{$('kbox').hidden=ICH;$('kx').textContent=t||(LS.g('ustoz-kalit')?AI(LS.g('ustoz-kalit')).n+" kaliti ulangan. Faqat shu qurilmada saqlanadi.":"Kalit faqat shu qurilmada saqlanadi. Usiz ustoz javob bera olmaydi.")};
+$('kalit').onchange=async e=>{e.stopPropagation();const k=$('kalit').value.trim();if(!k)return;LS.s('ustoz-model','');kUI('Tekshirilmoqda…');try{LS.s('ustoz-model',await modelTop(k));LS.s('ustoz-kalit',k);$('kalit').value='';kUI(`Tayyor, ${AI(k).n} ulandi. Kalit faqat shu qurilmada saqlanadi.`)}catch(e){kUI(e.code==='kalit'?"Kalit noto'g'ri. Qayta nusxalab qo'ying.":e.code==='rate_limited'?"Bu kalitning limiti tugagan.":"Ulanmadi. Kalitni va internetni tekshiring.")}};
+kUI();
 use('sample').then(s=>sample=s);use('tts').then(t=>{if(!t)return;tts=t;t.onState(s=>gapUI(s.state==='speaking'))});
 use('dictation').then(d=>{if(!d)return;dict=d;const put=t=>{$('q2').value=(asos+' '+t).trim();boy($('q2'))};d.onPartial(({text})=>{if(tingl)put(text)});d.onFinal(({text})=>{put(text);asos=$('q2').value});d.onState(({state})=>{if(state==='idle'&&tingl){tingl=false;micUI()}});micUI()});
 const xab=t=>{$('xabar').hidden=!t;$('xabar').textContent=t};
@@ -242,6 +306,9 @@ const bosh=async()=>{const[d,u]=await Promise.all([lim(use('db'),70000),lim(use(
  const[m,b,s,z]=await Promise.all(['mavzu','bilim','suhbat','sozlama'].map(ol));const g={};b.sort((a,b)=>a.j-b.j).forEach(x=>(g[x.s]??=[]).push(x.t));for(const k in g)B[k]=g[k].join('');M=m.sort((a,b)=>b.at-a.at);s.forEach(x=>S[x.id]={x:[...x.x],p:x.p||0});if(z[0]){const{id,...o}=z[0];soz={...soz,...o}}yoz=true};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({q1:$('q1').value,q2:$('q2').value,cur,n:$('dm').open?$('mn').value:'',t:$('dm').open?$('mt').value:'',id:$('dm').open?qor.id:''}));
 const start=async h=>{sUI();holat('kulgi');$('q1').disabled=true;try{await bosh()}catch{xab("Saqlash xizmati ulanmadi. Hozir yozganlaringiz sahifa yopilganda yo'qoladi. Sahifani yangilab ko'ring.")}$('q1').disabled=false;sUI();ruy();
+ // bilim.js: ChatGPT ilova papkasiga yozib qo'ygan bilim, o'zgarganda bir marta qo'shiladi
+ const bj=self.BILIM&&JSON.stringify(self.BILIM);if(bj&&(self.BILIM.mavzular||self.BILIM).length){let hz=0;for(let i=0;i<bj.length;i++)hz=(hz*31+bj.charCodeAt(i))|0;if(yoz&&soz.bv!==hz)try{xab("Bilimlar qo'shilmoqda…");await bilimOl(self.BILIM,()=>{});soz.bv=hz;sSaq();xab('');ruy()}catch{xab("bilim.js faylidagi bilim to'liq qo'shilmadi. Fayl shaklini tekshiring.")}}
+ if(!ICH&&location.protocol.startsWith('http'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
  if(h?.cur&&(h.cur==='umumiy'||M.some(m=>m.id===h.cur)))och(h.cur);if(h?.q1)$('q1').value=h.q1;if(h?.q2)$('q2').value=h.q2;if(h?.n||h?.t){tahrir(M.find(m=>m.id===h.id));$('mn').value=h.n;$('mt').value=h.t}};
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
