@@ -2,6 +2,9 @@ const $ = i => document.getElementById(i);
 const HOST = 'generativelanguage.googleapis.com';
 const kut = ms => new Promise(r => setTimeout(r, ms));
 
+// Ilova boshqa dastur ichidagi oynada ochilganmi: u yerda mikrofon va Google aloqasi ko'pincha yopiq.
+const CHEKLI = (() => { try { return self !== top || !localStorage; } catch { return true; } })() || !navigator.mediaDevices;
+
 /* ---------- xotira ---------- */
 const X = Object.assign({ key: '', ovoz: 'Charon', navbat: false, ext: '', natija: {}, xato: [], oxirgi: '', sarf: {}, suhbat: [], uslub: 0 }, (() => { try { return JSON.parse(localStorage.ovozli || '{}'); } catch { return {}; } })());
 const saqla = () => { try { localStorage.ovozli = JSON.stringify(X); } catch {} };
@@ -297,14 +300,23 @@ function korinish(dars) {
 /* ---------- oynalar ---------- */
 const och = i => $(i).open || $(i).showModal();
 function kalitSora() { $('kXato').hidden = true; $('kalit').value = ''; och('oKalit'); }
-$('fKalit').onsubmit = async e => {
-  e.preventDefault(); const k = $('kalit').value.trim(), x = $('kXato'), b = $('kSaqla'); x.hidden = true;
-  if (!k) { x.textContent = 'Kalitni kiriting.'; x.hidden = false; return; }
+// Nusxada qolgan bo'shliq, qo'shtirnoq yoki "KEY=" qo'shimchasi olib tashlanadi.
+const kalitToza = v => v.replace(/[\s"'`\u200b-\u200d\ufeff]/g, '').replace(/^\w*key[=:]/i, '');
+$('kalit').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('kSaqla').click(); } };
+$('kKorsat').onclick = () => { const k = $('kalit'), y = k.type === 'password'; k.type = y ? 'text' : 'password'; $('kKorsat').textContent = y ? 'Yashirish' : "Ko'rsatish"; };
+$('kQoy').onclick = async () => { try { $('kalit').value = kalitToza(await navigator.clipboard.readText()); } catch { $('kXato').textContent = "Brauzer nusxani o'qishga ruxsat bermadi. Maydonni bosib turib, \"Paste\" yoki Ctrl+V qiling."; $('kXato').hidden = false; $('kalit').focus(); } };
+$('kSaqla').onclick = async () => {
+  const k = kalitToza($('kalit').value), x = $('kXato'), b = $('kSaqla'); x.hidden = true;
+  const rad = m => { x.textContent = m; x.hidden = false; x.scrollIntoView({ block: 'nearest' }); };
+  if (!k) return rad('Avval kalitni maydonga qo\'ying.');
+  if (/\.\.\.|…|\*|•/.test(k)) return rad("Bu kalitning qisqartirilgan ko'rinishi. AI Studio'da kalit yonidagi nusxa olish belgisini bosib, to'liq kalitni oling.");
+  if (/^https?:/i.test(k)) return rad("Bu havola, kalit emas. Kalit bitta uzun harf va raqamlar qatori bo'ladi.");
+  if (k.length < 25) return rad(`Kalit juda qisqa (${k.length} belgi). To'liq nusxa oling.`);
   b.disabled = true; b.textContent = 'Tekshirilmoqda...'; let sabab = '';
-  try { const r = await fetch(`https://${HOST}/v1beta/models?pageSize=1`, { headers: { 'x-goog-api-key': k }, signal: AbortSignal.timeout(15000) }); if (!r.ok && [400, 401, 403].includes(r.status)) { const j = await r.json().catch(() => ({})); sabab = /location/i.test(j.error?.message) ? "Google bu joylashuvdan ruxsat bermadi. VPN yoqilgan bo'lsa o'chiring." : "Google bu kalitni qabul qilmadi. To'liq nusxa olganingizni tekshiring."; } }
-  catch { sabab = "Google bilan aloqa bo'lmadi. Internetni tekshiring."; }
+  try { const r = await fetch(`https://${HOST}/v1beta/models?pageSize=1`, { headers: { 'x-goog-api-key': k }, signal: AbortSignal.timeout(15000) }); if (!r.ok && [400, 401, 403].includes(r.status)) { const j = await r.json().catch(() => ({})); sabab = /location/i.test(j.error?.message) ? "Google bu joylashuvdan ruxsat bermadi. VPN yoqilgan bo'lsa o'chiring." : "Google bu kalitni qabul qilmadi. To'liq nusxa oling yoki yangi kalit yarating."; sabab += ` (Google javobi: ${r.status} ${j.error?.message || ''})`; } }
+  catch { sabab = CHEKLI ? "Bu oldindan ko'rish oynasi Google bilan aloqani to'sib qo'ydi. Faylni yuklab olib, Chrome'da oching." : "Google bilan aloqa bo'lmadi. Internetni yoki VPN'ni tekshiring."; }
   b.disabled = false; b.textContent = 'Tekshirib saqlash';
-  if (sabab) { x.textContent = sabab; x.hidden = false; return; }
+  if (sabab) return rad(sabab);
   X.key = k; X.uslub = 0; saqla(); $('kalit').value = ''; $('oKalit').close(); xato();
   $('holat').textContent = 'Kalit saqlandi. Endi darsni boshlang.';
 };
@@ -345,8 +357,9 @@ $('boshla').onclick = () => boshla('dars', '');
 $('bPauza').onclick = pauza; $('bTugat').onclick = () => tugat();
 $('dYop').onclick = () => { $('doska').hidden = true; $('asos').classList.remove('keng'); };
 $('bYoz').onclick = () => { const y = $('yozbox'); y.hidden = !y.hidden; if (!y.hidden) $('yozuv').focus(); };
-$('yozbox').onsubmit = e => {
-  e.preventDefault(); const m = $('yozuv').value.trim(); if (!m || !S) return; $('yozuv').value = '';
+$('yozuv').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('yYubor').click(); } };
+$('yYubor').onclick = () => {
+  const m = $('yozuv').value.trim(); if (!m || !S) return; $('yozuv').value = '';
   jim(); S.ochiq = null; yoz(1, m); S.ochiq = null; S.oylaT = performance.now();
   if (S.pauza) davom(m); else if (S.tayyor) buyruq(m); else S.kutgan = m;
 };
@@ -354,5 +367,6 @@ addEventListener('online', () => S && !S.pauza && !S.tayyor && ulan());
 document.addEventListener('visibilitychange', () => { if (document.hidden) hisob(); else if (S && !S.pauza) { AC.resume(); ekranQulf(); } });
 addEventListener('pagehide', () => hisob());
 
+$('chekli').hidden = !CHEKLI;
 korinish(false); requestAnimationFrame(chiz);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

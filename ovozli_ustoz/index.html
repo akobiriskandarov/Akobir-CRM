@@ -34,6 +34,7 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap
 #doska>button{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:0;background:none}
 #manba{display:grid;font-size:15px}#manba a{color:inherit;overflow-wrap:anywhere;padding:5px 0}
 @keyframes chiq{from{transform:translateY(14px);opacity:0}}
+#chekli{background:var(--ink);color:#fff;border-radius:18px;padding:12px 18px;max-width:640px;font-weight:700}
 footer{display:grid;justify-items:center;gap:10px;width:100%}
 #boshla{font-size:20px;min-height:64px;padding:12px 38px;display:flex;gap:12px;align-items:center}
 #rejim{display:flex;gap:8px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:3px}#rejim button{flex:none;background:#ffffffb0}
@@ -41,7 +42,7 @@ footer{display:grid;justify-items:center;gap:10px;width:100%}
 #yozbox{display:flex;gap:8px;width:100%;max-width:640px}#yozbox input{flex:1;border:0;border-radius:999px;background:var(--qog);padding:12px 20px;min-height:50px}
 #xato{background:var(--qog);border-radius:22px;padding:14px 18px;text-align:left;display:grid;gap:6px;border:3px solid var(--qizil);max-width:640px;width:100%}#xato b{color:var(--qizil)}#xato small{color:var(--soft);overflow-wrap:anywhere}#xato button{justify-self:start;background:var(--ink);color:#fff;min-height:44px}
 dialog{border:0;border-radius:28px;padding:22px;width:min(600px,calc(100% - 20px));max-height:calc(100% - 20px);margin:auto;background:var(--qog);color:var(--ink);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#16212b99}
-dialog>div,dialog form{display:grid;gap:16px}.bosh{display:flex;align-items:center;justify-content:space-between;gap:10px}.bosh button{background:#e9edf0}
+dialog>div,dialog #fKalit{display:grid;gap:16px}.bosh{display:flex;align-items:center;justify-content:space-between;gap:10px}.bosh button{background:#e9edf0}
 label{display:grid;gap:6px;font-weight:700}label small,.izoh{font-weight:500;color:var(--soft);font-size:15px}
 input[type=password],textarea,select{width:100%;border:2px solid #b9c4cc;border-radius:16px;padding:12px 14px;background:#fff;min-height:50px}
 label.bel{grid-template-columns:26px 1fr;gap:12px;align-items:start}label.bel input{width:24px;height:24px;accent-color:var(--ink);margin:0}
@@ -101,24 +102,26 @@ ol.qadam{padding-left:22px;display:grid;gap:8px}ol.qadam a{color:#0f42ba;font-we
 </div></main>
 
 <footer>
+<p id="chekli" hidden>Bu oldindan ko'rish oynasi, ustoz bu yerda ishlamaydi. Faylni yuklab olib, kompyuterda Chrome bilan oching.</p>
 <div id="xato" role="alert" hidden><b id="xNom"></b><span id="xMatn"></span><small id="xXom"></small><button id="xTugma"></button></div>
 <div id="rejim"></div>
 <button id="boshla" class="qora"><svg class="ic"><use href="#i-mik"/></svg><span id="boshlaM">Darsni boshlash</span></button>
-<form id="yozbox" hidden><input id="yozuv" autocomplete="off" placeholder="Savolingizni yozing" aria-label="Savol"><button class="dum qora" aria-label="Yuborish"><svg class="ic"><use href="#i-yubor"/></svg></button></form>
+<div id="yozbox" hidden><input id="yozuv" autocomplete="off" placeholder="Savolingizni yozing" aria-label="Savol"><button class="dum qora" id="yYubor" aria-label="Yuborish"><svg class="ic"><use href="#i-yubor"/></svg></button></div>
 <div id="boshqar" hidden>
 <button class="dum" id="bYoz" aria-label="Yozib so'rash"><svg class="ic"><use href="#i-yoz"/></svg></button>
 <button class="dum katta qora" id="bPauza" aria-label="Pauza"><svg class="ic" style="width:32px;height:32px"><use id="pIk" href="#i-pauza"/></svg></button>
 <button class="dum" id="bTugat" aria-label="Darsni tugatish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
 </footer></div>
 
-<dialog id="oKalit"><form id="fKalit">
+<dialog id="oKalit"><div id="fKalit">
 <div class="bosh"><h2>Bir martalik ulash</h2><button type="button" class="dum" data-yop aria-label="Yopish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
 <p>Ustoz Google Gemini orqali gapiradi. Buning uchun bepul kalit kerak, 2 daqiqalik ish.</p>
-<ol class="qadam"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> sahifasini oching va Google hisobingiz bilan kiring.</li><li>"Create API key" tugmasini bosing.</li><li>Chiqqan kalitdan nusxa olib, shu yerga qo'ying.</li></ol>
+<ol class="qadam"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> sahifasini oching va Google hisobingiz bilan kiring.</li><li>"Create API key" tugmasini bosing.</li><li>Loyiha so'rasa, borini tanlang yoki yangisini yarating ("Create project").</li><li>Kalit yonidagi nusxa olish belgisini bosing va shu yerga qo'ying.</li></ol>
 <label>API kalit<input type="password" id="kalit" autocomplete="off" spellcheck="false"></label>
+<div class="qator"><button type="button" class="och" id="kQoy">Nusxani qo'yish</button><button type="button" class="och" id="kKorsat">Ko'rsatish</button></div>
+<p id="kXato" role="alert" style="color:var(--qizil);font-weight:700;overflow-wrap:anywhere" hidden></p>
 <p class="izoh">Kalit faqat shu qurilmada saqlanadi va faqat Google'ga yuboriladi. Uni hech kimga, chatga ham yubormang. Bepul tarifda Google suhbatdan mahsulotini yaxshilash uchun foydalanishi mumkin, shuning uchun mijozlarning shaxsiy ma'lumotini aytmang.</p>
-<p id="kXato" role="alert" style="color:var(--qizil);font-weight:700" hidden></p>
-<button class="qora" id="kSaqla">Tekshirib saqlash</button></form></dialog>
+<button class="qora" id="kSaqla">Tekshirib saqlash</button></div></dialog>
 
 <dialog id="oDastur"><div><div class="bosh"><h2>Noldan CMO gacha</h2><button class="dum" data-yop aria-label="Yopish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
 <p class="izoh" id="dHol"></p><div id="dRoyxat"></div></div></dialog>
