@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<title>Ovozli ustoz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700;900&display=swap">
+<style>
+:root{--ink:#16212b;--soft:#46545f;--fon:#ffd23f;--qog:#fff;--qizil:#c4301a}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--fon);color:var(--ink);font:500 17px/1.5 Onest,system-ui,sans-serif;transition:background .5s;overflow:hidden}
+body[data-h=tingla]{--fon:#86d8ff}body[data-h=oyla]{--fon:#d8c8ff}body[data-h=gapir]{--fon:#ffb27a}body[data-h=tanaffus]{--fon:#dfe3e6}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;font-weight:700;border-radius:999px;min-height:48px;padding:10px 20px;background:var(--qog)}
+button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.qora{background:var(--ink);color:#fff}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em;text-wrap:balance}h2{font-size:23px;line-height:1.2;font-weight:900}
+svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dum{width:50px;height:50px;padding:0;display:grid;place-items:center;flex:none}
+#ilova{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:8px}
+header{display:flex;gap:8px;align-items:center}header p{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:#ffffffb0}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:6px;width:100%;max-width:1180px;margin:auto;height:100%}
+#sahna{width:100%;height:100%;min-height:0;position:relative}
+#ust{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:430px;overflow:visible}
+#yon{width:100%;max-width:640px;display:grid;gap:12px;text-align:center;max-height:52vh;overflow:auto;scrollbar-width:none}
+#holat{font-weight:700;min-height:26px}
+#gap{font-size:clamp(20px,4.6vw,26px);line-height:1.35;font-weight:700;min-height:81px;max-height:4.1em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-wrap:pretty}
+#siz{color:var(--soft);font-size:16px;min-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#doska{background:var(--qog);border-radius:22px;padding:16px 20px;text-align:left;position:relative;display:grid;gap:6px;animation:chiq .3s}
+#doska h2{font-size:18px;padding-right:44px}#doska pre{font:700 19px/1.5 Onest,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#doska>button{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:0;background:none}
+#manba{display:grid;font-size:15px}#manba a{color:inherit;overflow-wrap:anywhere;padding:5px 0}
+@keyframes chiq{from{transform:translateY(14px);opacity:0}}
+footer{display:grid;justify-items:center;gap:10px;width:100%}
+#boshla{font-size:20px;min-height:64px;padding:12px 38px;display:flex;gap:12px;align-items:center}
+#rejim{display:flex;gap:8px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:3px}#rejim button{flex:none;background:#ffffffb0}
+#boshqar{display:flex;gap:14px;align-items:center}#boshqar .katta{width:72px;height:72px}
+#yozbox{display:flex;gap:8px;width:100%;max-width:640px}#yozbox input{flex:1;border:0;border-radius:999px;background:var(--qog);padding:12px 20px;min-height:50px}
+#xato{background:var(--qog);border-radius:22px;padding:14px 18px;text-align:left;display:grid;gap:6px;border:3px solid var(--qizil);max-width:640px;width:100%}#xato b{color:var(--qizil)}#xato small{color:var(--soft);overflow-wrap:anywhere}#xato button{justify-self:start;background:var(--ink);color:#fff;min-height:44px}
+dialog{border:0;border-radius:28px;padding:22px;width:min(600px,calc(100% - 20px));max-height:calc(100% - 20px);margin:auto;background:var(--qog);color:var(--ink);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#16212b99}
+dialog>div,dialog form{display:grid;gap:16px}.bosh{display:flex;align-items:center;justify-content:space-between;gap:10px}.bosh button{background:#e9edf0}
+label{display:grid;gap:6px;font-weight:700}label small,.izoh{font-weight:500;color:var(--soft);font-size:15px}
+input[type=password],textarea,select{width:100%;border:2px solid #b9c4cc;border-radius:16px;padding:12px 14px;background:#fff;min-height:50px}
+label.bel{grid-template-columns:26px 1fr;gap:12px;align-items:start}label.bel input{width:24px;height:24px;accent-color:var(--ink);margin:0}
+ol.qadam{padding-left:22px;display:grid;gap:8px}ol.qadam a{color:#0f42ba;font-weight:700}
+.bosqich{display:grid;gap:6px}.bosqich h3{font-size:17px;font-weight:900;margin-top:6px}
+.mavzu{display:flex;justify-content:space-between;gap:12px;text-align:left;border-radius:16px;background:#eef2f5;width:100%;font-weight:500}.mavzu b{white-space:nowrap}.mavzu.ok{background:#ffe48a}
+.satr{display:grid;gap:2px}.satr b{font-size:14px;color:var(--soft)}.satr p{overflow-wrap:anywhere}
+.qator{display:flex;flex-wrap:wrap;gap:10px}.och{background:#e9edf0}
+@media(min-width:900px){
+ #yon{max-width:640px;max-height:none}main.keng{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:36px}main.keng #yon{text-align:left}
+}
+@media(max-height:620px){#doska{padding:10px 16px}#doska pre{font-size:16px;line-height:1.35}#gap{font-size:19px;min-height:52px}#yon{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body data-h="kut">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-mik" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-pauza" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+<symbol id="i-yop" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-yoz" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
+<symbol id="i-dastur" viewBox="0 0 24 24"><path d="M4 6h1M9 6h11M4 12h1M9 12h11M4 18h1M9 18h11"/></symbol>
+<symbol id="i-sozla" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+<symbol id="i-suhbat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol>
+<symbol id="i-yubor" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+</defs></svg>
+
+<div id="ilova">
+<header><p id="nom">Marketing ustozi</p>
+<button class="dum" id="bSuhbat" aria-label="Suhbat matni"><svg class="ic"><use href="#i-suhbat"/></svg></button>
+<button class="dum" id="bDastur" aria-label="Dastur va natijalar"><svg class="ic"><use href="#i-dastur"/></svg></button>
+<button class="dum" id="bSozla" aria-label="Sozlamalar"><svg class="ic"><use href="#i-sozla"/></svg></button></header>
+
+<main id="asos">
+<div id="sahna"><svg id="ust" viewBox="0 0 440 400" role="img" aria-label="Ustoz qahramoni">
+<ellipse id="soya" cx="220" cy="378" rx="110" ry="11" fill="#16212b" opacity=".16"/>
+<g id="tana">
+<path id="aura" fill="#fff" opacity=".35"/>
+<path id="korpus" fill="#fff" stroke="#16212b" stroke-width="9" stroke-linejoin="round"/>
+<g id="yuz">
+<g id="kozlar"><g id="kz1"><ellipse id="oq1" rx="15" ry="21" fill="#16212b"/><circle id="yil1" cx="5" cy="-8" r="5" fill="#fff"/></g><g id="kz2"><ellipse id="oq2" rx="15" ry="21" fill="#16212b"/><circle id="yil2" cx="5" cy="-8" r="5" fill="#fff"/></g></g>
+<g stroke="#16212b" stroke-width="9" stroke-linecap="round"><path id="qosh1"/><path id="qosh2"/></g>
+<path id="ogiz" fill="#16212b" stroke="#16212b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path id="til" fill="#ff7a5c"/>
+<g fill="#ff9d86" opacity=".75"><ellipse id="yuz1" rx="15" ry="9"/><ellipse id="yuz2" rx="15" ry="9"/></g>
+</g>
+<g id="nuqta" fill="#16212b"><circle cx="-30" r="9"/><circle r="9"/><circle cx="30" r="9"/></g>
+<g id="qol1"><circle r="24" fill="#fff" stroke="#16212b" stroke-width="8"/></g>
+<g id="qol2"><g id="bor"><path d="M0 0 30-66" stroke="#16212b" stroke-width="10" stroke-linecap="round"/><path d="M30-66l4-9" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g><circle r="24" fill="#fff" stroke="#16212b" stroke-width="8"/></g>
+</g></svg></div>
+
+<div id="yon">
+<div id="kirish"><h1 id="salom">Marketingni gaplashib o'rganamiz</h1></div>
+<section id="doska" hidden aria-live="polite"><h2 id="dBosh"></h2><pre id="dMatn"></pre><div id="manba"></div><button id="dYop" aria-label="Doskani yopish"><svg class="ic"><use href="#i-yop"/></svg></button></section>
+<p id="holat" role="status"></p>
+<div id="gap" hidden><span id="gapM"></span></div><p id="siz" hidden></p>
+</div></main>
+
+<footer>
+<div id="xato" role="alert" hidden><b id="xNom"></b><span id="xMatn"></span><small id="xXom"></small><button id="xTugma"></button></div>
+<div id="rejim"></div>
+<button id="boshla" class="qora"><svg class="ic"><use href="#i-mik"/></svg><span id="boshlaM">Darsni boshlash</span></button>
+<form id="yozbox" hidden><input id="yozuv" autocomplete="off" placeholder="Savolingizni yozing" aria-label="Savol"><button class="dum qora" aria-label="Yuborish"><svg class="ic"><use href="#i-yubor"/></svg></button></form>
+<div id="boshqar" hidden>
+<button class="dum" id="bYoz" aria-label="Yozib so'rash"><svg class="ic"><use href="#i-yoz"/></svg></button>
+<button class="dum katta qora" id="bPauza" aria-label="Pauza"><svg class="ic" style="width:32px;height:32px"><use id="pIk" href="#i-pauza"/></svg></button>
+<button class="dum" id="bTugat" aria-label="Darsni tugatish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
+</footer></div>
+
+<dialog id="oKalit"><form id="fKalit">
+<div class="bosh"><h2>Bir martalik ulash</h2><button type="button" class="dum" data-yop aria-label="Yopish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
+<p>Ustoz Google Gemini orqali gapiradi. Buning uchun bepul kalit kerak, 2 daqiqalik ish.</p>
+<ol class="qadam"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> sahifasini oching va Google hisobingiz bilan kiring.</li><li>"Create API key" tugmasini bosing.</li><li>Chiqqan kalitdan nusxa olib, shu yerga qo'ying.</li></ol>
+<label>API kalit<input type="password" id="kalit" autocomplete="off" spellcheck="false"></label>
+<p class="izoh">Kalit faqat shu qurilmada saqlanadi va faqat Google'ga yuboriladi. Uni hech kimga, chatga ham yubormang. Bepul tarifda Google suhbatdan mahsulotini yaxshilash uchun foydalanishi mumkin, shuning uchun mijozlarning shaxsiy ma'lumotini aytmang.</p>
+<p id="kXato" role="alert" style="color:var(--qizil);font-weight:700" hidden></p>
+<button class="qora" id="kSaqla">Tekshirib saqlash</button></form></dialog>
+
+<dialog id="oDastur"><div><div class="bosh"><h2>Noldan CMO gacha</h2><button class="dum" data-yop aria-label="Yopish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
+<p class="izoh" id="dHol"></p><div id="dRoyxat"></div></div></dialog>
+
+<dialog id="oSuhbat"><div><div class="bosh"><h2>Suhbat matni</h2><button class="dum" data-yop aria-label="Yopish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
+<div id="sRoyxat" style="display:grid;gap:14px"></div><button class="och" id="sNusxa">Nusxa olish</button></div></dialog>
+
+<dialog id="oSozla"><div><div class="bosh"><h2>Sozlamalar</h2><button class="dum" data-yop aria-label="Yopish"><svg class="ic"><use href="#i-yop"/></svg></button></div>
+<label>Ustoz ovozi<select id="ovoz"></select></label>
+<label class="bel"><input type="checkbox" id="navbat"><span>Navbat bilan gaplashish<br><small>Ustoz o'z ovozini eshitib to'xtab qolsa yoqing. Bunda uning gapini bo'lib bo'lmaydi. Quloqchinda kerak emas.</small></span></label>
+<label>Qo'shimcha bilim<small>O'z konspektingizni qo'ying, ustoz unga tayanadi (30 000 belgigacha).</small><textarea id="ext" rows="5" maxlength="30000"></textarea></label>
+<p class="izoh" id="sarf"></p>
+<div class="qator"><button class="och" id="sSinov">Ovozni sinash</button><button class="och" id="sKalit">Kalitni almashtirish</button><button class="och" id="sTozala">Natijalarni o'chirish</button></div>
+<p class="izoh">O'zgarishlar keyingi darsdan ishlaydi.</p></div></dialog>
+
+<script src="bilim.js"></script>
+<script src="miya.js"></script>
+<script src="ustoz.js"></script>
+</body></html>
