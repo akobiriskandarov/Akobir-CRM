@@ -58,8 +58,8 @@ export class Scene{constructor(build){this.g=new THREE.Scene();this.sp=[];this.c
  group(){const g=new THREE.Group();this.g.add(g);return g}}
 // ---- helpers: textures
 const goldG=(x,h,y0=0)=>{const g=x.createLinearGradient(0,y0,h*.25,y0+h);[[0,'#fff3c9'],[.18,'#f0cf83'],[.42,'#c98f35'],[.55,'#fbe6a6'],[.75,'#d9a548'],[1,'#8d5a1d']].forEach(a=>g.addColorStop(...a));return g};
-export const STY={gold:goldG,ivory:(x,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#e2d3b8');return g},bordo:(x,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8a1530');g.addColorStop(1,'#4a0818');return g},ink:()=>'#1a0d0c'};
-export const FT={A:'Abril',I:'Inst',M:'Mont'};
+export const STY={gold:goldG,ivory:(x,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#e2d3b8');return g},bordo:(x,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8a1530');g.addColorStop(1,'#4a0818');return g},ink:()=>'#3a0d16',yel:(x,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffe07a');g.addColorStop(1,'#f3c443');return g}};
+export const FT={A:'Black',I:'Bold',M:'Mont'};
 const PX=170,gc={};
 export class Text{constructor(sc,str,{f='A',size=1.4,col='gold',ls=0,x=0,y=0,z=0,ord,maxw,sh=.55,fol}={}){const key=f;const m=document.createElement('canvas').getContext('2d');m.font=`100px ${FT[f]}`;
   let adv=[],tot=0;for(let i=0;i<str.length;i++)adv.push((m.measureText(str.slice(0,i+1)).width-m.measureText(str[i]).width)/100*size+i*ls);tot=m.measureText(str).width/100*size+(str.length-1)*ls;
@@ -68,19 +68,26 @@ export class Text{constructor(sc,str,{f='A',size=1.4,col='gold',ls=0,x=0,y=0,z=0
   n.forEach((ch,i)=>{if(ch==' ')return;const cw=m.measureText(ch).width/100*size,p=size*.35,k=`${f}|${col}|${size.toFixed(3)}|${ch}|${sh}`;const w=cw+2*p,h=size*1.35+2*p;
    if(!TX[k])reg(k,newC(w*PX,h*PX,(c,CW,CH)=>{c.font=`${size*PX}px ${FT[f]}`;c.textBaseline='alphabetic';const bx=p*PX,by=(p+size*1.0)*PX;c.save();c.shadowColor=col=='bordo'||col=='ink'?'rgba(60,20,10,.28)':`rgba(0,0,0,${sh})`;c.shadowBlur=size*.16*PX;c.shadowOffsetY=size*.05*PX;c.fillStyle='#000';c.fillText(ch,bx,by);c.restore();
      const G=newC(CW,CH,g=>{g.font=c.font;g.translate(0,p*PX+size*.2*PX);g.fillStyle=STY[col](g,size*.85*PX);g.fillText(ch,bx,size*.8*PX)});
-     if(col=='gold'&&f=='A'){c.save();c.globalAlpha=1;c.fillStyle='#5e3710';for(let d=1;d<=size*.022*PX;d++)c.fillText(ch,bx+d*.6,by+d);c.restore()}
+     if(f=='A'&&size>1){c.save();c.globalAlpha=1;c.fillStyle={gold:'#5e3710',ivory:'#8d1f2a',yel:'#8a5a12',bordo:'#c99a4a'}[col]||'#3a0d16';for(let d=1;d<=size*.03*PX;d++)c.fillText(ch,bx+d*.6,by+d);c.restore()}
      c.drawImage(G,0,0)}));
    const s=new Spr(sc,k,{w,fol});s.bx=adv[i]-p+w/2-tot/2;s.by=-(p+size*1.0-h/2)+0;s.by=(p+size*1.0)-h/2;s.i=i;this.L.push(s)});this.n=str.length;this.ord=ord;this.fn=null}
  // fn(letter index 0..1, i, L) -> partial overrides
  upd(fn){const c=Math.cos(this.rz),sn=Math.sin(this.rz);for(const l of this.L){const o=fn?fn(l.i,this.n):{};const lx=l.bx*this.s+(o.dx||0),ly=l.by*this.s+(o.dy||0);l.x=this.x+(lx*c-ly*sn)*Math.cos(this.ry);l.y=this.y+lx*sn+ly*c;l.z=this.z+(o.dz||0)-lx*Math.sin(this.ry);l.s=this.s*(o.s??1);l.op=this.op*(o.op??1);l.blur=this.blur+(o.blur||0);l.rx=o.rx||0;l.ry=this.ry+(o.ry||0);l.rz=this.rz+(o.rz||0);l.br=this.br*(o.br??1);l.ord=this.ord;}return this}
  sweep(t,a,b,k=.9){const p=mix(-.3,1.3,c01((t-a)/(b-a)));for(const l of this.L){l.u.sweep.value.set((p-l.i/this.n)*6+.5,1,.3,t>a&&t<b?k:0)}return this}
  // in-out presets
- io(t,a,b=99,mode='rise',st=.03,d=.55){return this.upd((i,n)=>{const k=E.out5(c01((t-a-i*st)/d)),q=E.in(c01((t-b-i*st*.4)/.3));const o={op:c01(k*1.6)*(1-q),blur:(1-k)*1.8+q*1.6};
+ io(t,a,b=99,mode='rise',st=.03,d=.55){return this.upd((i,n)=>{const k=E.out5(c01((t-a-i*st)/d)),q=E.in(c01((t-b-i*st*.4)/.3));const o={op:c01(k*1.6)*(1-q),blur:(1-k)*1.8+q*1.6,dy:0,dz:0,dx:0};const lv=k>=1?.018*Math.sin(t*2.2+i*.55)*this.size:0;
   if(mode=='rise'){o.dy=-(1-k)*this.size*1.1+q*this.size*.7;o.rx=(1-k)*-1.3}
   if(mode=='slam'){o.dz=(1-k)*12-q*0;o.dy=q*this.size*.7;o.rz=(1-k)*(rnd(i+3)-.5)*.6}
   if(mode=='fly'){o.dx=(1-k)*5;o.ry=(1-k)*1.2;o.dx-=q*4}
   if(mode=='drop'){o.dy=(1-k)*this.size*1.6-q*this.size;o.rz=(1-k)*(rnd(i)-.5)*1.2}
-  return o})}}
+  if(mode=='flip'){o.ry=(1-k)*-2.4;o.dz=(1-k)*5;o.dy=q*this.size*.7;o.dx=(1-k)*(i-n/2)*.35}
+  if(mode=='alt'){const d=i%2?1:-1;o.dy=(1-k)*this.size*2.2*d+q*this.size*d;o.rx=(1-k)*1.2*d}
+  if(mode=='boom'){const a=rnd(i+5)*6.28;o.s=1+(1-k)*1.6;o.dz=(1-k)*7;o.dx=q*Math.cos(a)*5;o.dy=q*Math.sin(a)*4;o.rz=q*(rnd(i)-.5)*4;o.dz+=q*9}
+  if(mode=='track'){o.dx=(1-k)*(i-n/2+.5)*this.size*.9;o.dz=(1-k)*-6}
+  o.dy+=lv;return o})}}
+export class Marq{constructor(sc,str,o={}){const k='mq'+str+(o.fill?1:0);if(!TX[k]){const m=document.createElement('canvas').getContext('2d');m.font='220px Black';const w=m.measureText(str+'   ').width;reg(k,newC(w*3,300,c=>{c.font=m.font;c.lineWidth=4;c.strokeStyle=o.stroke||'#f3cf86';for(let i=0;i<3;i++)c.strokeText(str,i*w,225)}))}
+  const T=TX[k],h=o.h||3;this.p=h*T.w/T.h/3;this.s=new Spr(sc,k,{h,z:-14,ord:-270,op:.2,...o,add:o.add??1})}
+ at(t,y,v=1.2,op=.2,rz=0){this.s.set({x:((t*v)%this.p+this.p)%this.p-this.p*.5,y,op,rz});return this}}
 export function common(){
  reg('glow',newC(256,256,x=>{const g=x.createRadialGradient(128,128,0,128,128,128);for(let i=0;i<=10;i++){const r=i/10;g.addColorStop(r,`rgba(255,255,255,${(1-r)**2.2})`)}x.fillStyle=g;x.fillRect(0,0,256,256)}));
  reg('dot',newC(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,236,190,1)');g.addColorStop(.35,'rgba(255,205,120,.8)');g.addColorStop(1,'rgba(255,170,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}));
