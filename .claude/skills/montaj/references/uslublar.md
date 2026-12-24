@@ -60,3 +60,46 @@ Akobir yuborgan referens videolardan o'rganilgan usullar. Har yangi referens shu
 - **Rang:** soyalar va fasadni ko'k/teal'ga, interyer yorug'ligini to'q sariqqa (teal & orange), kontrastni o'rtacha.
 - **Ovoz:** musiqasiz; ambiyens bed −28…−30 LUFS, foley zarbalar ustida; yakuniy −14…−16 LUFS.
 - **AI-generatsiya varianti:** kadr AI-video uslubiga juda mos (statik kompozitsiya, bitta harakat). Prompt g'oyasi: "slow telephoto push-in from dusk city skyline to a single warm-lit apartment window, child secretly eating a burger, looks at camera, closes curtain, 9:16, cinematic, blue hour".
+
+---
+
+## #2 — "Kinetik poster" (motion graphics + ovoz, 16 s)
+
+**Format:** 9:16 (720x1280), 30 fps, 16.1 s, ovoz −14 LUFS. Asosiy grafika ~12.8 s, CTA ekran ~3 s.
+Video — monitorda ochilgan After Effects kompozitsiyasining ekran yozuvi; ustida doimiy oq plashka
+(sarlavha) va "Comment CLAUDE" yozuvi. Asl kompozitsiya — monitor ichidagi 9:16 grafika.
+
+### Struktura
+
+| Vaqt | Matn | Sahna |
+|---|---|---|
+| 0–1.4 s | getting good **at framing** | Och kulrang fon, to'q sariq doira, boshi kinokamera bo'lgan odam stol yonida |
+| 1.4–3.0 s | it's not about **the camera** | To'q sariq kvadrat, kinokamera, orqada ulkan qora "CAMERA" so'zi |
+| 3.0–4.4 s | it's about how **you devour** | Qora fon, pastda obyektiv halqalari |
+| 4.4–5.7 s | the light you see | Oq fon, qora postament ustida mitti odam siluetlari |
+| 5.7–7.2 s | either **in photos** | To'q sariq doira, qariya va ayol portreti (oq-qora) |
+| 7.2–8.8 s | or animated **reels** | To'q sariq doira, 3D personaj (yagona rangli sahna) |
+| 8.8–9.4 s | admiring the **the work** | Qora fon, kinoproyektor |
+| 9.4–10.6 s | of other **titans** | Qora fon, kamera obyektivi yaqindan |
+| 10.6–12.8 s | and **reassembling** it in your own **craft** | Qora fon, operator ayol profili, orqada ulkan kulrang so'z |
+| 13.3–16 s | CTA: kalit so'z / link in bio | Oxirgi kadr blur + to'q qizil qatlam, logo va matn |
+
+### Usullar
+
+1. **1 ibora = 1 poster**, har biri 0.6–2.2 s. Kadr statik emas: butun poster doim sekin siljiydi/kattalashadi.
+2. **Palitra:** och kulrang, qora, oq + bitta aksent (to'q sariq ~#F26A1B). Obyektlar oq-qora, aksent faqat geometriyada.
+3. **Matn ovozga sinxron:** so'zma-so'z fade (~0.15 s), 2 qator — birinchisi kichik, kalit so'z ikkinchi qatorda 1.5–2x katta. Grotesk (Inter/Helvetica), kichik harf, zich tracking (−5%).
+4. **Qatlam:** fon gradient → ulkan so'z → geometriya → kesib olingan obyekt → matn → mayda poster detallari (ingichka chiziq, shtrix-kod, raqam, belgi). Parallaks shu qatlamlardan.
+5. **O'tishlar:** harakat ustida kesim — kadr tez suriladi/zoom bo'ladi, keyingisi shu yo'nalishda kirib sekinlashadi (ease-out, ~0.25 s).
+6. **Kontrast ritmi:** och → och → qora → oq → kulrang → kulrang → qora → qora → qora.
+
+### Ovoz
+
+- Bitta diktor ovozi + fon musiqa/ton. 5.5–5.8 s da **to'liq sukunat** — fikr burilishi oldidan pauza.
+- 12.9 s dan keyin sukunat, CTA'da bitta "whoosh", keyin jim.
+
+### 50 soniyaga moslash
+
+- 14–18 sahna, ~85–105 so'z (o'zbekcha). Ritm bir xil bo'lmasin: hook 1–1.5 s kesimlar, insight'da 3–4 s.
+- 2–3 ta sukunat/burilish nuqtasi; CTA oxirgi 4–5 s.
+- Boshqa brend logosi, matni va personajlari ko'chirilmaydi — faqat usul.
